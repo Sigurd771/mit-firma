@@ -279,7 +279,11 @@ function fresh(){
     hold:{},holdCost:{},market:{},extra:null,stats:{units:0,deals:0,meetings:0,hires:0,web:0},milestones:{},sound:true,bankrupt:false,ipo:false,created:Date.now()};
 }
 let S=fresh();
-function hydrate(o){const f=fresh();const s=Object.assign(f,o);s.boss=Object.assign(f.boss,o.boss||{});s.stats=Object.assign(f.stats,o.stats||{});return s}
+function hydrate(o){const f=fresh();const s=Object.assign(f,o);s.boss=Object.assign(f.boss,o.boss||{});s.stats=Object.assign(f.stats,o.stats||{});
+  s.market=s.market||{};STOCKS.forEach(x=>{const m=s.market[x.k];if(!m||!isFinite(m.p)||!Array.isArray(m.hist)||!m.hist.length)s.market[x.k]={p:x.p,mom:0,hist:[x.p]}});
+  if(!s.mon&&s.br)s.mon={rev:0,revD:0,revW:0,revX:0,cogs:0,wages:0,rent:0,mkt:0,ship:0,other:0,interest:0,setup:0,bookH:0,units:0};['inbox','agenda','apps','postings','orders','invoices','contracts','loans','reports','emps'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  if(s.br&&BR[s.br]&&(!Array.isArray(s.dealers)||s.dealers.length!==BR[s.br].deal.length))s.dealers=BR[s.br].deal.map(()=>({st:'ukendt',rel:50,cd:0}));
+  if(s.br&&!BR[s.br])s.br=null;return s}
 try{const r=localStorage.getItem(KEY);if(r)S=hydrate(JSON.parse(r))}catch(e){}
 function initCompany(br,company,bossName,lk){
   S=fresh();S.br=br;S.company=company||'Mit Firma';S.boss.name=bossName||'Chefen';S.boss.look=lk;
