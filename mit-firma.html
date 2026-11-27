@@ -546,8 +546,10 @@ const BA={
 function queue(k,arg,label){
   if(S.agenda.length>=8)return toast('Din kalender er fuld');const a=BA[k];
   if(a.cost){if(S.cash-a.cost<-credit())return toast('Banken vil ikke betale det');spend(a.cost,'other')}
-  S.agenda.push({k,arg,left:a.h,h:a.h,label:label||a.n});sfx(523,.06);save();render(true);
+  S.agenda.push({k,arg,left:a.h,h:a.h,label:label||a.n,paid:a.cost||0});sfx(523,.06);save();render(true);
 }
+// penge tilbage for den del af aktiviteten, der ikke er brugt
+function refundOf(a){if(!a||!a.paid)return 0;return Math.round(a.paid*clamp(a.left/a.h,0,1))}
 function finishAction(a){
   const B=BRx(),sk=S.boss.sk;
   if(a.k==='prod')toast('Du er færdig i produktionen');
@@ -562,7 +564,10 @@ function finishAction(a){
   if(a.k==='meeting')toast('Chefen er tilbage fra mødet');
   save();
 }
-function cancelAgenda(i){const a=S.agenda[i];if(!a||a.k==='meeting'||a.k==='bank')return;S.agenda.splice(i,1);render(true)}
+function cancelAgenda(i){const a=S.agenda[i];if(!a||a.k==='meeting'||a.k==='bank')return;S.agenda.splice(i,1);
+  const back=refundOf(a);if(back>0){S.cash+=back;if(S.mon)S.mon.other=Math.max(0,S.mon.other-back);toast(`${a.label} er aflyst. Du fik ${kr(back)} tilbage.`,'#5fd38d')}
+  if(a.k==='oplaeg'&&S.extra){const x=S.extra.list.find(y=>y.id===a.arg);if(x)x.queued=false}
+  save();render(true)}
 // ---------- raw materials ----------
 const leadMin=s=>BRx().sup[s].lead*60; // leveringstid: "dage" i data = spiltimer
 const payDays=d=>Math.max(2,Math.ceil(d.pay/3));
@@ -854,7 +859,7 @@ let tab='overblik',pbHtml='',pressing=false,resetArm=false;
 try{const t=localStorage.getItem(KEY+'.tab');if(t)tab=t}catch(e){}
 const ib=(label,act,arg,dis,cls,sub)=>`<button class="pxbtn sm ${cls||''}" data-act="${act}" data-arg="${esc(arg??'')}" ${dis?'disabled':''}>${label}${sub?`<small>${sub}</small>`:''}</button>`;
 const canPay=c=>S.cash-c>=-credit();
-function agendaHtml(){if(!S.agenda.length)return '<p class="lead">Din kalender er tom.</p>';return `<div class="list">${S.agenda.map((a,i)=>`<div class="it ${i===0?'sel':''}"><div class="nm">${esc(a.label)} <small>${hoursTxt(a.left)} tilbage</small></div><div class="ds">${i===0?(bossTime(S.gm)?'I gang':'Venter til arbejdstid'):'Venter'} · ca. ${Math.round(realOf(a.left))} rigtige min.<div class="bar"><i style="width:${(1-a.left/a.h)*100}%"></i></div></div><div class="ac">${a.k!=='meeting'&&a.k!=='bank'?ib('Fjern','cancelAg',i):''}</div></div>`).join('')}</div>`}
+function agendaHtml(){if(!S.agenda.length)return '<p class="lead">Din kalender er tom.</p>';return `<div class="list">${S.agenda.map((a,i)=>`<div class="it ${i===0?'sel':''}"><div class="nm">${esc(a.label)} <small>${hoursTxt(a.left)} tilbage</small></div><div class="ds">${i===0?(bossTime(S.gm)?'I gang':'Venter til arbejdstid'):'Venter'} · ca. ${Math.round(realOf(a.left))} rigtige min.<div class="bar"><i style="width:${(1-a.left/a.h)*100}%"></i></div></div><div class="ac">${a.k!=='meeting'&&a.k!=='bank'?ib(a.paid?'Aflys':'Fjern','cancelAg',i,false,'',refundOf(a)?kr(refundOf(a))+' tilbage':''):''}</div></div>`).join('')}</div>`}
 const VIEW={
   overblik(){
     const B=BRx();const last=S.reports[S.reports.length-1];const lowRaw=S.raw<B.prod[0].raw*100;
