@@ -276,10 +276,11 @@ function fresh(){
     orders:[],invoices:[],contracts:[],dealers:[],mainSup:1,supDisc:{},autoBuy:true,reorder:200,reorderQty:500,autoSales:false,
     mktBudget:0,rep:10,agenda:[],late:false,weekend:false,overtime:false,inbox:[],loans:[],lossCarry:0,missed:0,
     mon:null,reports:[],shippedToday:0,producedToday:0,webToday:0,
-    hold:{},holdCost:{},market:{},extra:null,stats:{units:0,deals:0,meetings:0,hires:0,web:0},milestones:{},sound:true,bankrupt:false,ipo:false,created:Date.now()};
+    hold:{},holdCost:{},market:{},extra:null,stats:{units:0,deals:0,meetings:0,hires:0,web:0},milestones:{},sound:true,bankrupt:false,ipo:false,created:Date.now(),pid:uid()+uid()};
 }
 let S=fresh();
 function hydrate(o){const f=fresh();const s=Object.assign(f,o);s.boss=Object.assign(f.boss,o.boss||{});s.stats=Object.assign(f.stats,o.stats||{});
+  if(typeof s.pid!=='string'||!/^[a-z0-9]{8,24}$/.test(s.pid))s.pid=uid()+uid();
   s.market=s.market||{};STOCKS.forEach(x=>{const m=s.market[x.k];if(!m||!isFinite(m.p)||!Array.isArray(m.hist)||!m.hist.length)s.market[x.k]={p:x.p,mom:0,hist:[x.p]}});
   if(!s.mon&&s.br)s.mon={rev:0,revD:0,revW:0,revX:0,cogs:0,wages:0,rent:0,mkt:0,ship:0,other:0,interest:0,setup:0,bookH:0,units:0};['inbox','agenda','apps','postings','orders','invoices','contracts','loans','reports','emps'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
   if(s.br&&BR[s.br]&&(!Array.isArray(s.dealers)||s.dealers.length!==BR[s.br].deal.length))s.dealers=BR[s.br].deal.map(()=>({st:'ukendt',rel:50,cd:0}));
@@ -948,11 +949,14 @@ const VIEW={
   },
   rank(){
     const all=allCos();const online=all.filter(p=>p.online&&!p.me).length;
-    const rows=all.sort((a,b)=>(+b.value||0)-(+a.value||0)).map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}</td><td>${p.online?'<span style="color:var(--green)" title="Online nu">●</span> ':''}${esc(String(p.company||'?').slice(0,28))}${p.me?' (dig)':''}<br><small class="lead">${esc(String(p.boss||'').slice(0,20))} · ${esc(String(p.brn||''))}</small></td><td>${kr(+p.value||0)}</td><td>${+p.emps||0}</td><td>${!p.me&&p.office?ib('Besøg','visit',p.id):''}</td></tr>`).join('');
+    const rows=all.sort((a,b)=>(+b.value||0)-(+a.value||0)).map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}</td><td>${p.online?'<span style="color:var(--green)" title="Online nu">●</span> ':''}${esc(String(p.company||'?').slice(0,28))}${p.me?' (dig)':''}<br><small class="lead">${esc(String(p.boss||'').slice(0,20))} · ${esc(String(p.brn||''))}${String(p.id).startsWith('ven-')&&p.updatedAt?' · kode fra '+new Date(+p.updatedAt).toLocaleDateString('da-DK'):''}</small></td><td>${kr(+p.value||0)}</td><td>${+p.emps||0}</td><td>${!p.me&&p.office?ib('Besøg','visit',p.id):''}${cloud.owner&&String(p.id).startsWith('ven-')?ib('Fjern','delFriend',p.id,false,'red'):''}</td></tr>`).join('');
+    const codeBox=`<h4>Vennekode</h4>${cloud.owner?`<p class="lead">Bed dine venner trykke <b>Lav min vennekode</b> og sende koden til dig. Sæt den ind her, så kommer deres firma på ranglisten for alle. De sender bare en ny kode, når de vil opdatere.</p>
+      <textarea id="friendIn" aria-label="Vennekode fra en ven" placeholder="Sæt din vens kode ind her"></textarea><div class="row">${ib('Tilføj til ranglisten','addCode',null,false,'gold')}</div>`:`<p class="lead">Kan de andre ikke se dit firma? Lav din vennekode, og send den til den, der ejer spillet (fx på Messenger eller SMS). Når de sætter den ind, kommer dit firma på ranglisten for alle. Send en ny kode, når du vil opdatere den.</p>`}
+      <div class="row">${ib('Lav min vennekode','mkCode')}</div><textarea id="friendOut" aria-label="Din vennekode" readonly placeholder="Din kode vises her"></textarea>`;
     let note='';if(cloud.status==='none')note='<div class="note">Ranglisten kræver, at du er logget ind på claude.ai. Du kan stadig spille, og alt gemmes i denne browser.</div>';
-    else if(cloud.lbWritable===false&&!room)note='<div class="note warn"><b>De andre kan ikke se dit firma.</b> Du er inde via et offentligt link, og så tillader claude.ai ikke, at dit firma deles med andre. Bed ejeren af spillet om at invitere dig med din e-mail under Share (med redigeringsadgang). Indtil da gemmes dit firma kun i din egen browser.</div>';
+    else if(cloud.lbWritable===false&&!room)note='<div class="note warn"><b>De andre kan ikke se dit firma.</b> Du er inde via et offentligt link, og så tillader claude.ai ikke, at dit firma deles med andre. Brug din <b>vennekode</b> nederst på siden, eller bed ejeren invitere dig med din e-mail under Share (med redigeringsadgang).</div>';
     else if(cloud.lbWritable===false)note='<div class="note">Dit firma vises for de andre, mens du har spillet åbent. Når ejeren af spillet også er online, bliver det gemt fast på ranglisten.</div>';
-    return `<h2>Rangliste</h2>${note}<p class="lead"><span style="color:var(--green)">●</span> = online nu (${online} andre). </p>${rows?`<div class="tw"><table class="lb"><thead><tr><th>#</th><th>Firma</th><th>Værdi</th><th>Ansatte</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<p class="lead">Firmaværdi = bank minus gæld, lager, tilgodehavender, aktier og 6 gange det årlige overskud.</p>`;
+    return `<h2>Rangliste</h2>${note}<p class="lead"><span style="color:var(--green)">●</span> = online nu (${online} andre). </p>${rows?`<div class="tw"><table class="lb"><thead><tr><th>#</th><th>Firma</th><th>Værdi</th><th>Ansatte</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<p class="lead">Firmaværdi = bank minus gæld, lager, tilgodehavender, aktier og 6 gange det årlige overskud.</p>${S.br?codeBox:''}`;
   },
   mere(){
     return `<h2>Milepæle</h2><div class="kv"><span>Fremgang</span><b>${Math.round(progress())} %</b></div><div class="list">${MILES.map(k=>`<div class="it ${S.milestones[k]?'ok':''}"><div class="nm">${{kontrakt:'Første forhandleraftale',ansat:'Første medarbejder',aps:'Bliv ApS',ti:'10 medarbejdere',mio:'1 mio. i omsætning på en måned',as:'Bliv A/S',halvt:'50 medarbejdere',hq:'Koncernhovedkvarteret',tyve:'20 mio. i omsætning på en måned',ipo:'Børsnotering'}[k]}</div><div class="ds">${S.milestones[k]?'Nået '+clockStr(S.milestones[k]).split(' · ')[0]:'Ikke nået'}</div><div class="ac"></div></div>`).join('')}</div>
@@ -973,7 +977,7 @@ function render(force){
   renderElev();renderTabs();
   if(view.visit){const h=`<h2>${esc(view.visit.company)}</h2><p class="lead">Du besøger ${esc(view.visit.company)}. Skift etage i elevatoren.</p><div class="kv"><span>Firmaværdi</span><b>${kr(view.visit.value||0)}</b><span>Medarbejdere</span><b>${view.visit.people.length}</b></div>${ib('Tilbage til mit firma','leaveVisit')}`;if(h!==pbHtml){$('pb').innerHTML=h;pbHtml=h}return}
   const h=VIEW[tab]();
-  if(force||h!==pbHtml){const ae=document.activeElement;if(!force&&ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&$('pb').contains(ae))return;const sc=$('pb').scrollTop;$('pb').innerHTML=h;pbHtml=h;$('pb').scrollTop=sc}
+  if(force||h!==pbHtml){const ae=document.activeElement;if(!force&&ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&$('pb').contains(ae))return;const sc=$('pb').scrollTop;const keep={};$('pb').querySelectorAll('textarea[id]').forEach(t=>{if(t.value)keep[t.id]=t.value});$('pb').innerHTML=h;pbHtml=h;for(const id in keep){const t=$(id);if(t&&!t.value)t.value=keep[id]}$('pb').scrollTop=sc}
 }
 function hud(){
   if(!S.br)return;$('title').textContent=S.company.toUpperCase();
@@ -1068,6 +1072,9 @@ document.addEventListener('click',ev=>{
     case 'sellS':{const k=arg,h0=S.hold[k]||0;if(!h0)break;const v=S.market[k].p*h0;S.cash+=v;const gain=v-(S.holdCost[k]||0)*h0;S.hold[k]=0;toast(`Solgt for ${kr(v)} (${gain>=0?'+':''}${kr(gain)})`,gain>=0?'#5fd38d':'#ff6b6b');render(true);break}
     case 'extra':doExtra(arg);break;
     case 'visit':startVisit(arg);break;
+    case 'mkCode':{const out=$('friendOut');if(!out)break;out.value=makeFriendCode();out.select();try{navigator.clipboard.writeText(out.value).then(()=>toast('Koden er kopieret. Send den til ejeren af spillet.','#5fd38d')).catch(()=>toast('Kopiér koden fra feltet, og send den til ejeren.'))}catch(_){toast('Kopiér koden fra feltet, og send den til ejeren.')}break}
+    case 'addCode':{const inp=$('friendIn');if(inp)addFriendCode(inp.value);break}
+    case 'delFriend':if(cloud.owner&&cloud.db&&String(arg).startsWith('ven-')&&okId(arg)){cloud.db.doc(`virksomheder/${arg}`).delete().then(()=>toast('Fjernet fra ranglisten')).catch(()=>toast('Kunne ikke fjerne den'))}break;
     case 'leaveVisit':view.visit=null;cur.f=0;$('visitbar').hidden=true;render(true);break;
     case 'sound':S.sound=!S.sound;render(true);break;
     case 'export':$('saveTxt').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('saveTxt').select();break;
@@ -1132,6 +1139,19 @@ function pushPresence(force){
 function cleanCo(m){
   const s=(v,n)=>String(v==null?'':v).slice(0,n);const nmb=v=>{v=+v;return isFinite(v)?Math.max(0,Math.min(1e15,Math.round(v))):0};
   return{company:s(m.company,28),boss:s(m.boss,20),brn:s(m.brn,20),form:s(m.form,24),value:nmb(m.value),emps:nmb(m.emps),progress:Math.min(100,nmb(m.progress)),office:m.office&&typeof m.office==='object'?m.office:null};
+}
+// ---------- vennekode: til spillere der kun kan se siden ----------
+const CODE_PREFIX='MITFIRMA1-';
+function makeFriendCode(){const d=cleanCo(pubDoc());d.pid=S.pid;d.t=Date.now();let j=JSON.stringify(d);if(j.length>15000){d.office=null;j=JSON.stringify(d)}return CODE_PREFIX+btoa(unescape(encodeURIComponent(j)))}
+function addFriendCode(raw){
+  if(!cloud.owner||!cloud.db)return toast('Kun ejeren af spillet kan tilføje koder');
+  let txt=String(raw||'').replace(/\s+/g,'');const at=txt.indexOf(CODE_PREFIX);if(at<0)return toast('Det ligner ikke en vennekode. Den starter med '+CODE_PREFIX);
+  txt=txt.slice(at+CODE_PREFIX.length);if(txt.length>40000)return toast('Koden er for lang');
+  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(txt))))}catch(e){return toast('Koden kunne ikke læses. Tjek at hele koden er kopieret med.')}
+  if(!o||typeof o!=='object'||typeof o.pid!=='string'||!/^[a-z0-9]{8,24}$/.test(o.pid))return toast('Koden mangler oplysninger');
+  if(o.pid===S.pid)return toast('Det er din egen kode');
+  const d=cleanCo(o);if(!d.company)return toast('Koden mangler et firmanavn');
+  const id='ven-'+o.pid;cloud.db.doc(`virksomheder/${id}`).set(Object.assign(d,{updatedAt:Date.now()})).then(()=>{toast(`${d.company} er tilføjet til ranglisten`,'#5fd38d');const inp=$('friendIn');if(inp)inp.value=''}).catch(()=>toast('Kunne ikke gemme. Prøv igen.'));
 }
 function peerId(p){const m=p.presence.mf;return okId(p.by)?p.by:okId(m.uid)?m.uid:null}
 // Ejerens side gemmer de andres firmaer på den faste rangliste (de kan ikke selv gemme fælles data)
