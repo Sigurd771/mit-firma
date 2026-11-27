@@ -147,7 +147,8 @@ textarea{width:100%;min-height:60px;font-family:monospace;font-size:11px}
 // =====================================================================
 // DATA
 // =====================================================================
-const GAME_SPEED=8;            // 1 spildag = 3 rigtige timer
+const GAME_SPEED=8;
+const PROD_F=.35; // folk arbejder døgnet rundt, så hver time giver lidt mindre            // 1 spildag = 3 rigtige timer
 const START=new Date(2027,0,4,0,0,0); // mandag 4. januar 2027
 const BR={
   kaffe:{n:'Kaffebrænderi',prodRole:'Kaffebrænder',raw:'Råkaffe',unit:'kg',web:1.3,ship:35,prodSal:29000,machine:'kaffe',floorCost:60000,
@@ -280,6 +281,7 @@ function fresh(){
 }
 let S=fresh();
 function hydrate(o){const f=fresh();const s=Object.assign(f,o);s.boss=Object.assign(f.boss,o.boss||{});s.stats=Object.assign(f.stats,o.stats||{});
+  s.overtime=false;s.late=false;s.weekend=false;
   if(typeof s.pid!=='string'||!/^[a-z0-9]{8,24}$/.test(s.pid))s.pid=uid()+uid();
   s.market=s.market||{};STOCKS.forEach(x=>{const m=s.market[x.k];if(!m||!isFinite(m.p)||!Array.isArray(m.hist)||!m.hist.length)s.market[x.k]={p:x.p,mom:0,hist:[x.p]}});
   if(!s.mon&&s.br)s.mon={rev:0,revD:0,revW:0,revX:0,cogs:0,wages:0,rent:0,mkt:0,ship:0,other:0,interest:0,setup:0,bookH:0,units:0};['inbox','agenda','apps','postings','orders','invoices','contracts','loans','reports','emps'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
@@ -306,8 +308,8 @@ function dateOf(gm){return new Date(START.getTime()+gm*60000)}
 function hourOf(gm){return (gm%1440)/60}
 const isWeekday=gm=>{const d=dateOf(gm).getDay();return d>=1&&d<=5};
 function workEnd(){return S.overtime?18:16}
-function staffTime(gm){const h=hourOf(gm);return isWeekday(gm)&&h>=8&&h<workEnd()}
-function bossTime(gm){const h=hourOf(gm);if(isWeekday(gm))return h>=8&&h<(S.late?20:17);return S.weekend&&h>=10&&h<16}
+function staffTime(gm){return true} // døgnet rundt, alle dage
+function bossTime(gm){return true}
 function clockStr(gm){const d=dateOf(gm);const h=Math.floor(hourOf(gm)),m=Math.floor(gm%60);return `${WD[d.getDay()]} ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()} · ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`}
 function hoursTxt(h){if(h<1)return Math.round(h*60)+' min';return (Math.round(h*10)/10).toString().replace('.',',')+' t'}
 function realOf(gh){return gh*60/GAME_SPEED} // spiltimer -> rigtige minutter
@@ -325,8 +327,7 @@ function activity(e){
   const d=today(),h=hourOf(S.gm),B=BRx();
   if(e.sickUntil>d)return 'Syg';
   if(e.day0>d)return 'Starter snart';
-  if(!e.present){if(!isWeekday(S.gm))return 'Weekend';return h<8.5?'På vej på arbejde':'Har fri';}
-  if(h>=11.5&&h<12)return 'Holder frokostpause';
+  if(!e.present)return 'Holder en kort pause';
   const k=Math.floor(S.gm/40)+e.slot*3+e.f;
   switch(e.role){
     case 'prod':{if(totalStock()>=lagerCap())return 'Venter: lageret er fuldt';const def=B.prod.map((p,i)=>Math.max(0,S.target[i]-S.stock[i]));const mx=Math.max(...def);if(mx<=0)return 'Venter: produktionsmålet er nået';const i=def.indexOf(mx);if(S.raw<B.prod[i].raw)return `Venter på ${B.raw.toLowerCase()}`;return `${B.verb||{kaffe:'Rister',toj:'Syr',el:'Samler',soft:'Udvikler'}[S.br]||'Laver'} ${B.prod[i].n}`}
@@ -380,7 +381,7 @@ function stepChunk(m){
   S.gm=t1;
   // presence
   const staff=staffTime(S.gm),day=today();
-  S.emps.forEach(e=>{if(e.left)return;const h=hourOf(S.gm);const p=staff&&e.day0<=day&&!(e.sickUntil>day)&&h>=e.arr&&h<(S.overtime?18:e.dep);e.present=p});
+  S.emps.forEach(e=>{if(e.left)return;const h=hourOf(S.gm);const p=e.day0<=day&&!(e.sickUntil>day);e.present=p});
   const bossOn=bossTime(S.gm)&&!S.bankrupt;
   // boss agenda
   if(bossOn&&S.agenda.length){const a=S.agenda[0];const dt=m/60;if(a.k==='prod')bossProduce(dt);a.left-=dt;if(a.left<=0){S.agenda.shift();finishAction(a)}}
@@ -401,7 +402,7 @@ function stepChunk(m){
 }
 function produce(h){
   const B=BRx();const workers=S.emps.filter(e=>e.role==='prod'&&e.present&&!e.left);
-  let pw=workers.reduce((a,e)=>a+power(e),0);if(S.overtime&&hourOf(S.gm)>=16)pw*=.9;
+  let pw=workers.reduce((a,e)=>a+power(e),0)*PROD_F;
   if(pw<=0)return;makeUnits(pw*h,workers.length?workers.reduce((a,e)=>a+expF(e),0)/workers.length:.8);
 }
 function bossProduce(h){makeUnits(.8*(1+.05*S.boss.sk.prod)*h,.8);S.boss.sk.prod=Math.min(10,S.boss.sk.prod+h*.03)}
@@ -443,8 +444,8 @@ function newDay(d){
   if(S.mktBudget>0)S.rep=Math.min(100,S.rep+Math.sqrt(S.mktBudget/10000)*.08);
   S.rep=Math.max(0,S.rep-.02);
   // weekly dealer deliveries on Monday
-  if(wd>=1&&wd<=5)weeklyDeliveries(d,wd===1);
-  if(wd>=1&&wd<=5)workday(d);
+  weeklyDeliveries(d,wd===1);
+  workday(d);
   S.dealers.forEach(x=>{if(x.cd&&x.cd<=d){x.cd=0;if(x.st==='afvist')x.st='lead'}});
   // indkøber auto reorder
   if(S.autoBuy&&hasRole('indk')){const inc=(S.deliveries||[]).reduce((a,o)=>a+o.qty,0);if(S.raw+inc<S.reorder)orderRaw(S.mainSup,S.reorderQty,true)}
@@ -477,8 +478,8 @@ function workday(d){
 }
 function findLead(){const B=BRx();const cand=S.dealers.map((x,i)=>i).filter(i=>S.dealers[i].st==='ukendt'&&S.rep>=B.deal[i].rep*.8);if(!cand.length)return -1;const i=pick(cand);S.dealers[i].st='lead';return i}
 function weeklyDeliveries(d,monday){
-  const B=BRx();let cap=weeklyCap()/5;
-  S.contracts.forEach(c=>{const p=c.p;const want=Math.round(c.vol/5);const can=Math.min(want,Math.floor(S.stock[p]),Math.floor(cap));cap-=can;S.stock[p]-=can;
+  const B=BRx();let cap=weeklyCap()/7;
+  S.contracts.forEach(c=>{const p=c.p;const want=Math.round(c.vol/7);const can=Math.min(want,Math.floor(S.stock[p]),Math.floor(cap));cap-=can;S.stock[p]-=can;
     const amt=can*c.price;if(can>0){S.invoices.push({amt,due:d+payDays(B.deal[c.d]),from:B.deal[c.d].n});S.mon.rev+=amt;S.mon.revD+=amt}
     const dl=S.dealers[c.d];
     if(can<want){dl.rel=Math.max(0,dl.rel-4);S.rep=Math.max(0,S.rep-.6);if(!c.missMsg||c.missMsg<d-2){c.missMsg=d;inbox(`Manglende levering til ${B.deal[c.d].n}: kun ${num(can)} af ${num(want)} stk i dag. De er utilfredse.`)}}
@@ -585,7 +586,7 @@ function makeOffer(apId,salary){
   const ap=S.apps.find(x=>x.id===apId);if(!ap)return;const slot=freeSlotFor(ap.role);if(!slot)return 'Der er ingen ledig arbejdsplads til den rolle. Indret en etage under Kontor.';
   const r=salary/ap.want;const ok=r>=1||(r>=.95&&Math.random()<.5)||(r>=.9&&Math.random()<.15);
   if(!ok){ap.want=Math.round(ap.want*1.02/100)*100;return `${ap.name.split(' ')[0]} takker nej. Forventningen var nærmere ${kr(ap.want)}.`}
-  const now_=hourOf(S.gm)<workEnd()-1;let sDay=today();if(!isWeekday(S.gm)||!now_){sDay=today()+1;while(!isWeekday(sDay*1440))sDay++}
+  const sDay=today();
   const e={id:ap.id,name:ap.name.split(' ')[0],full:ap.name,role:ap.role,yrs:ap.yrs,talent:ap.talent,stars:ap.stars,known:ap.known,sal:salary,morale:clamp(65+(salary/ap.want-1)*150,40,95),look:ap.look,f:slot.f,slot:slot.s,day0:sDay,arr:rnd(7.6,8.4),dep:rnd(15.8,16.5),phase:Math.random()*6};
   S.emps.push(e);S.apps=S.apps.filter(x=>x!==ap);S.stats.hires++;inbox(sDay===today()?`${e.full} har sagt ja og møder ind med det samme.`:`${e.full} har sagt ja og starter ${WD[dateOf(sDay*1440).getDay()]}dag morgen.`);ding();save();return true;
 }
@@ -601,7 +602,6 @@ function maxPrice(i,p,vol,weeks){
 let NEG_noise=1;
 function startMeeting(i){
   const B=BRx(),dl=S.dealers[i];
-  if(!bossTime(S.gm)||!isWeekday(S.gm))return toast('Forhandlere holder kun møder på hverdage i arbejdstiden');
   if(S.agenda.length&&S.agenda[0].k!=='prod')return toast('Du er optaget. Vent til din kalender er tom, eller fjern punkter fra den.');
   if(S.rep<B.deal[i].rep)return toast(`${B.deal[i].n} vil først mødes, når dit omdømme er mindst ${B.deal[i].rep}.`);
   if(dl.st==='afvist')return toast('De vil ikke mødes lige nu');
@@ -791,7 +791,6 @@ function draw(ts){
   }else drawEmpty();
   walkers.forEach(w=>items.push({y:w.y,fn:()=>drawStanding(w.p,w.x,w.y,!w.delay,f,t,w.carry)}));
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.fn());
-  if(night&&!view.visit){g.fillStyle='rgba(8,10,40,.55)';g.fillRect(0,WALL,LW,LH-WALL);g.fillStyle='rgba(8,10,40,.35)';g.fillRect(0,0,LW,WALL)}
   blit(D.people,F,D);
 }
 function blit(people,F,D){
@@ -870,10 +869,9 @@ const VIEW={
   chef(){
     const sk=S.boss.sk,B=BRx();const lvl=v=>`<b>${v.toFixed(1).replace('.',',')}</b> / 10`;
     const acts=['prod','ring','netv','messe','bogf'].map(k=>{const a=BA[k];return `<div class="it"><div class="nm">${a.n} <small>${hoursTxt(a.h)}${a.cost?' · '+kr(a.cost):''}</small></div><div class="ds">${a.d}${k==='bogf'?` Denne måned: ${S.mon.bookH} t.${hasRole('bogh')?' Din bogholder klarer det.':''}`:''}</div><div class="ac">${ib('Sæt i kalender','do',k,a.cost&&!canPay(a.cost))}</div></div>`}).join('');
-    return `<h2>${esc(S.boss.name)}, direktør</h2><p class="lead">Du er chefen. Dine handlinger tager tid i spillet (1 spiltime = 7,5 rigtige minutter). Du arbejder hverdage 8–${S.late?20:17}${S.weekend?' og weekender 10–16':''}.</p>
+    return `<h2>${esc(S.boss.name)}, direktør</h2><p class="lead">Du er chefen. Dine handlinger tager tid i spillet (1 spiltime = 7,5 rigtige minutter). Firmaet kører døgnet rundt alle ugens dage, så du og dine medarbejdere kan altid arbejde.</p>
       <div class="kv"><span>Salg og forhandling</span><span>${lvl(sk.salg)}</span><span>Ledelse</span><span>${lvl(sk.led)}</span><span>Produktion</span><span>${lvl(sk.prod)}</span></div>
       <p class="lead">Dine evner stiger, når du bruger dem. Bedre salgsevner giver bedre priser.</p>
-      <div class="row">${ib(S.late?'Arbejder sent: til':'Arbejd sent: fra','late')}${ib(S.weekend?'Weekendarbejde: til':'Weekendarbejde: fra','weekend')}</div>
       <h4>Din kalender</h4>${agendaHtml()}
       <h4>Hvad vil du lave?</h4><div class="list">${acts}</div>
       <p class="lead">Møder med forhandlere starter du under Salg. Jobsamtaler under Personale. Rabat hos leverandører under Produktion.</p>`;
@@ -887,7 +885,7 @@ const VIEW={
     const web=B.prod.map((p,i)=>`<div class="it"><div class="nm">${esc(p.n)} <small>vejl. ${kr(p.retail)}</small></div><div class="ds">Din pris: <b>${kr(S.retail[i])}</b> inkl. moms · ca. ${(webDemand(i)*24).toFixed(1).replace('.',',')} ordrer/døgn lige nu</div><div class="ac">${ib('−5 %','retail',i+'|-')}${ib('+5 %','retail',i+'|+')}</div></div>`).join('');
     return `<h2>Salg</h2>
       <h4>Kontrakter med forhandlere (${S.contracts.length})</h4><div class="list">${con||'<p class="lead">Ingen aftaler endnu. Ring rundt (fanen Chef), og hold møder med dem, der vil mødes.</p>'}</div>
-      <p class="lead">Der leveres hver hverdag morgen (en femtedel af ugens mængde). Fakturaerne betales efter forhandlerens betalingsfrist. Leverer du for lidt, bliver de utilfredse.</p>
+      <p class="lead">Der leveres hver morgen (en syvendedel af ugens mængde). Fakturaerne betales efter forhandlerens betalingsfrist. Leverer du for lidt, bliver de utilfredse.</p>
       <h4>Forhandlere</h4><div class="list">${dl}</div>
       <div class="row">${ib(S.autoSales?'Sælgerne må lave aftaler: til':'Sælgerne må lave aftaler: fra','autoSales',null,!hasRole('salg'))}</div>
       <h4>Egen webshop</h4><div class="list">${web}</div>
@@ -900,7 +898,6 @@ const VIEW={
     const sup=B.sup.map((s,i)=>{const d=S.supDisc[i]&&S.supDisc[i].until>today()?Math.round(S.supDisc[i].pct*100):0;return `<div class="it ${S.mainSup===i?'sel':''}"><div class="nm">${esc(s.n)} <small>${'★'.repeat(s.q)}</small></div><div class="ds">${kr(supPrice(i))} pr. ${B.unit}${d?` (−${d} %)`:''} · levering ca. ${hoursTxt(leadMin(i)/60)} · ${Math.round(s.rel*100)} % til tiden</div><div class="ac">${[100,500,2000].map(q=>ib(`${num(q)} ${B.unit}`,'order',i+'|'+q,!canPay(supPrice(i)*q),'',kr(supPrice(i)*q))).join('')}${ib('Forhandl rabat','do',`lev|${i}`,false,'','30 min')}${S.mainSup!==i?ib('Fast leverandør','mainSup',i):''}</div></div>`}).join('');
     return `<h2>Produktion</h2><div class="kv"><span>${esc(B.raw)} på lager</span><b>${num(S.raw)} ${B.unit} (${'★'.repeat(Math.max(1,Math.round(S.rawQ)))})</b><span>På vej</span><b>${inc.length?inc.map(o=>`${num(o.qty)} ${B.unit} om ${untilTxt(o.at!=null?o.at:o.day*1440)}`).join(', '):'intet'}</b><span>Produktionsfolk</span><b>${workers.length} (${workers.filter(e=>e.present).length} på arbejde)</b><span>Kapacitet nu</span><b>${pw.toFixed(1).replace('.',',')} arbejdstimer/time</b><span>Lager</span><b>${num(totalStock())} / ${num(lagerCap())} stk</b><span>Afsendelse</span><b>${num(S.shippedToday)} / ${num(shipCap())} stk i dag · ${num(weeklyCap())} stk/uge til forhandlere</b></div>
       <p class="lead">Medarbejderne producerer det, der mangler op til produktionsmålet. Varernes kvalitet afhænger af råvarerne og hvor erfarne folkene er.</p>
-      <div class="row">${ib(S.overtime?'Overarbejde til 18: til':'Overarbejde til 18: fra','overtime')}</div>
       <h4>Varer</h4><div class="list">${stock}</div>
       <h4>Leverandører</h4><div class="list">${sup}</div>
       ${hasRole('indk')?`<div class="note">Indkøberen bestiller ${num(S.reorderQty)} ${B.unit} hos din faste leverandør, når lageret kommer under ${num(S.reorder)} ${B.unit}. ${ib(S.autoBuy?'Automatisk: til':'Automatisk: fra','autoBuy')} ${ib('Grænse −','reorder','-')} ${ib('Grænse +','reorder','+')}</div>`:'<p class="lead">Ansæt en indkøber, så bliver råvarer bestilt automatisk.</p>'}`;
