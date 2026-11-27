@@ -1,0 +1,1075 @@
+<title>Mit Firma</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: elevator (etager) | pixel-etagen | kontrolpanel med faner. Stables på smalle skærme. */
+:root{
+  color-scheme:dark;
+  --bg:#17121f; --panel:#221b2e; --panel2:#2c2340; --line:#3d3256; --ink:#f3ecff; --mute:#b9aed2;
+  --gold:#ffcc4d; --gold-d:#7a4a00; --green:#5fd38d; --red:#ff6b6b; --blue:#7fdbff;
+  --f-px:'Press Start 2P', monospace;
+  --f-ui:'Pixelify Sans','Segoe UI',system-ui,sans-serif;
+  --f-txt:system-ui,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.35;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:12px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#title{font-family:var(--f-px);font-size:16px;color:var(--gold);letter-spacing:1px;text-shadow:3px 3px 0 var(--gold-d);margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 #0006;padding:5px 10px;display:flex;gap:7px;align-items:baseline}
+.chip small{color:var(--mute)}
+.cash{font-family:var(--f-px);font-size:12px;color:var(--gold)}
+.neg{color:var(--red)!important}
+.clock{font-family:var(--f-px);font-size:10px}
+.spacer{flex:1}
+.pxbtn{background:var(--panel2);border:2px solid var(--line);box-shadow:0 3px 0 #0008;padding:6px 11px;font-weight:600;transition:transform .06s;text-align:center}
+.pxbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0008}
+.pxbtn:disabled{opacity:.45;cursor:not-allowed}
+.pxbtn.gold{background:var(--gold);color:#3a2400;border-color:#ffe08a}
+.pxbtn.green{background:#2d6b47;border-color:var(--green)}
+.pxbtn.red{background:#6b2d38;border-color:var(--red)}
+.pxbtn.sm{padding:3px 8px;font-size:13px}
+.pxbtn small{display:block;font-size:12px;font-weight:400;opacity:.9}
+.dot{display:inline-block;width:8px;height:8px;background:var(--red);margin-left:5px;vertical-align:1px}
+
+.main{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(330px,440px);gap:12px;align-items:start}
+@media (max-width:1180px){.main{grid-template-columns:140px minmax(0,1fr)}.panel{grid-column:1 / -1}}
+@media (max-width:640px){.main{grid-template-columns:minmax(0,1fr)}}
+.elev{background:var(--panel);border:2px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px}
+.elev h3{margin:0;font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.floors{display:flex;flex-direction:column;gap:3px}
+.fl{display:grid;grid-template-columns:20px minmax(0,1fr) 10px;gap:5px;align-items:center;background:#1b1526;border:2px solid var(--line);padding:4px 6px;text-align:left;font-size:13px}
+.fl[aria-pressed="true"]{border-color:var(--gold);background:#2f2540}
+.fl b{font-family:var(--f-px);font-size:8px;color:var(--mute)}
+.fl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl i{display:block;width:10px;height:10px}
+.fl.empty{opacity:.65;border-style:dashed}
+@media (max-width:640px){.floors{flex-direction:row;overflow-x:auto}.fl{min-width:118px}}
+.stage{position:relative;border:3px solid #0d0a14;box-shadow:0 0 0 2px var(--line);background:#0d0a14;min-width:0}
+#cv{display:block;width:100%;image-rendering:pixelated;cursor:pointer}
+.visitbar{position:absolute;left:8px;top:8px;background:#000c;border:2px solid var(--gold);padding:6px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.panel{background:var(--panel);border:2px solid var(--line);min-width:0;display:flex;flex-direction:column}
+.tabs{display:flex;overflow-x:auto;border-bottom:2px solid var(--line)}
+.tab{background:none;border:0;padding:8px 9px;font-weight:600;color:var(--mute);white-space:nowrap;border-bottom:3px solid transparent}
+.tab[aria-selected="true"]{color:var(--gold);border-bottom-color:var(--gold)}
+.pb{padding:12px;display:flex;flex-direction:column;gap:9px;max-height:min(74vh,780px);overflow:auto}
+h2{font-family:var(--f-px);font-size:11px;color:var(--gold);margin:0;line-height:1.7;text-wrap:balance}
+h4{margin:6px 0 0;font-size:13px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+p{margin:0;max-width:65ch}
+.lead{color:var(--mute);font-family:var(--f-txt);font-size:13px}
+.list{display:flex;flex-direction:column;gap:6px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--panel2);border:2px solid var(--line);padding:7px 10px}
+.it .nm{font-weight:600;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.it .nm small{color:var(--mute);font-weight:400;font-size:13px}
+.it .ds{grid-column:1;color:var(--mute);font-family:var(--f-txt);font-size:12px}
+.it .ac{grid-column:2;grid-row:1 / span 2;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:220px}
+.it.sel{border-color:var(--gold)}
+.it.ok{border-color:#2f6b49}
+.it.warn{border-color:#8a5a1a}
+.stars{color:var(--gold);letter-spacing:1px}
+.bar{height:8px;background:#120e1a;border:2px solid var(--line);margin-top:4px}
+.bar i{display:block;height:100%;background:var(--green)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-family:var(--f-txt);font-size:13px}
+.kv span:nth-child(odd){color:var(--mute)}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.kv .tot{border-top:2px solid var(--line);padding-top:3px}
+.seg{display:flex;border:2px solid var(--line);flex-wrap:wrap}
+.seg button{flex:1;background:none;border:0;padding:6px;color:var(--mute);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--gold)}
+.note{border:2px dashed var(--line);padding:8px 10px;color:var(--mute);font-family:var(--f-txt);font-size:13px}
+.note.warn{border-color:#8a5a1a;color:#ffd79a}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.up{color:var(--green)} .down{color:var(--red)}
+table.lb{width:100%;border-collapse:collapse;font-size:14px}
+.lb th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;padding:5px;border-bottom:2px solid var(--line)}
+.lb td{padding:6px 5px;border-bottom:1px solid var(--line)}
+.lb tr.me td{color:var(--gold)}
+.tw{overflow-x:auto}
+input[type=text],input[type=number],textarea,select{background:#120e1a;border:2px solid var(--line);color:var(--ink);padding:5px 8px;font:inherit;min-width:0}
+input[type=number]{width:110px}
+textarea{width:100%;min-height:60px;font-family:monospace;font-size:11px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:90px;border-bottom:2px solid var(--line);padding-top:6px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0;height:100%}
+.chart i{display:block;width:100%;background:var(--green)}
+.chart i.n{background:var(--red)}
+.chart span{font-size:10px;color:var(--mute)}
+.modal{position:fixed;inset:0;background:#0a0710cc;display:grid;place-items:center;z-index:30;padding:16px;overflow:auto}
+.modal>.box{width:min(560px,100%);background:var(--panel);border:3px solid var(--gold);box-shadow:0 8px 0 #000a;padding:18px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 32px);overflow:auto}
+.say{background:#120e1a;border:2px solid var(--line);padding:10px;font-family:var(--f-txt);font-size:14px}
+.say b{color:var(--gold)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.opt{background:var(--panel2);border:2px solid var(--line);padding:8px;text-align:left}
+.opt[aria-pressed="true"]{border-color:var(--gold)}
+.opt small{display:block;color:var(--mute);font-size:12px;font-family:var(--f-txt)}
+.toasts{position:fixed;right:max(16px, env(safe-area-inset-right, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:6px;z-index:40;max-width:min(360px, calc(100vw - 32px))}
+.toast{background:var(--panel2);border:2px solid var(--line);border-left:5px solid var(--gold);padding:8px 12px;box-shadow:0 6px 0 #0006;animation:tin .2s ease-out;font-family:var(--f-txt);font-size:13px}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <h1 id="title">MIT FIRMA</h1>
+    <div class="chip"><span class="clock" id="hClock"></span></div>
+    <div class="chip"><small>Bank</small><span class="cash" id="hCash">0 kr</span></div>
+    <div class="chip"><small>Firmaværdi</small><b id="hVal">0</b></div>
+    <div class="chip"><small>Chefen</small><b id="hBoss"></b></div>
+    <span class="spacer"></span>
+    <button class="pxbtn" data-act="tab" data-arg="ekstra" id="hEkstra">Dagens ekstraopgaver</button>
+  </header>
+  <div class="main">
+    <aside class="elev" aria-label="Elevator">
+      <h3 id="bName">Bygning</h3>
+      <div class="floors" id="floors"></div>
+    </aside>
+    <section class="stage">
+      <canvas id="cv" aria-label="Etagen"></canvas>
+      <div class="visitbar" id="visitbar" hidden><span id="visitTxt"></span><button class="pxbtn sm" data-act="leaveVisit">Tilbage til mit firma</button></div>
+    </section>
+    <section class="panel">
+      <nav class="tabs" role="tablist" id="tabs"></nav>
+      <div class="pb" id="pb"></div>
+    </section>
+  </div>
+</div>
+<div id="modal"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(()=>{
+'use strict';
+// =====================================================================
+// DATA
+// =====================================================================
+const GAME_SPEED=8;            // 1 spildag = 3 rigtige timer
+const START=new Date(2027,0,4,0,0,0); // mandag 4. januar 2027
+const BR={
+  kaffe:{n:'Kaffebrænderi',prodRole:'Kaffebrænder',raw:'Råkaffe',unit:'kg',web:1.3,ship:35,prodSal:29000,machine:'kaffe',floorCost:60000,
+    sup:[{n:'Billigbønner Import',p:38,q:1,rel:.82,lead:3},{n:'Brasil Direkte',p:52,q:2,rel:.95,lead:5},{n:'Etiopisk Fair Trade',p:78,q:3,rel:.9,lead:8}],
+    prod:[{n:'Hverdagskaffe 500 g',raw:.6,lab:.04,base:62,retail:89,q:1},{n:'Espresso 500 g',raw:.6,lab:.05,base:88,retail:119,q:2},{n:'Single origin 250 g',raw:.32,lab:.06,base:98,retail:139,q:3}],
+    deal:[{n:'Discountkæden Spar-Mere',t:'Discountkæde',v:[600,1500],pm:.82,q:1,pay:30,rep:25},{n:'Supermarkedskæden Fokus',t:'Supermarked',v:[300,900],pm:1,q:1,pay:30,rep:15},{n:'Kvalitetskøbmanden',t:'Købmand',v:[100,300],pm:1.18,q:2,pay:14,rep:5},
+      {n:'Café-kæden Bønne & Brød',t:'Caféer',v:[80,250],pm:1.15,q:2,pay:14,rep:0},{n:'Hotelgruppen Nord',t:'Hoteller',v:[150,400],pm:1.05,q:2,pay:30,rep:20},{n:'Delikatessebutikkerne',t:'Specialbutikker',v:[40,120],pm:1.3,q:3,pay:14,rep:10},
+      {n:'Kontorforsyningen',t:'Kontorservice',v:[200,500],pm:.95,q:1,pay:30,rep:0},{n:'Eksportpartner Hamborg',t:'Eksport',v:[1500,4000],pm:.9,q:2,pay:45,rep:55}]},
+  toj:{n:'Tøjmærke',prodRole:'Syerske',raw:'Stof',unit:'m',web:.9,ship:39,prodSal:28000,machine:'toj',floorCost:60000,
+    sup:[{n:'Billigstof Asien',p:18,q:1,rel:.8,lead:10},{n:'Tekstil Tyrkiet',p:32,q:2,rel:.93,lead:6},{n:'Økotekstil Portugal',p:55,q:3,rel:.95,lead:7}],
+    prod:[{n:'T-shirt',raw:1.4,lab:.25,base:95,retail:199,q:1},{n:'Hættetrøje',raw:2.6,lab:.55,base:260,retail:549,q:1},{n:'Jakke',raw:3.2,lab:1.1,base:620,retail:1299,q:2}],
+    deal:[{n:'Modekæden Trend',t:'Tøjkæde',v:[200,600],pm:.9,q:1,pay:30,rep:20},{n:'Stormagasinet',t:'Stormagasin',v:[80,250],pm:1.15,q:2,pay:30,rep:15},{n:'Sportskæden Aktiv',t:'Sportskæde',v:[150,400],pm:.95,q:1,pay:30,rep:10},
+      {n:'Butikkerne i byen',t:'Små butikker',v:[30,100],pm:1.2,q:1,pay:14,rep:0},{n:'Online-markedspladsen',t:'Webshop-platform',v:[200,700],pm:.85,q:1,pay:14,rep:5},{n:'Designerbutikken',t:'Eksklusiv butik',v:[20,60],pm:1.45,q:3,pay:14,rep:25},
+      {n:'Firmagaver A/S',t:'Firmatøj',v:[100,500],pm:1,q:1,pay:30,rep:0},{n:'Skandinavisk distributør',t:'Eksport',v:[800,2500],pm:.88,q:2,pay:45,rep:55}]},
+  el:{n:'Elektronikfirma',prodRole:'Montør',raw:'Komponentsæt',unit:'sæt',web:.6,ship:45,prodSal:32000,machine:'el',floorCost:80000,
+    sup:[{n:'Shenzhen Parts',p:110,q:1,rel:.8,lead:12},{n:'TaiwanTech',p:160,q:2,rel:.93,lead:9},{n:'EuroKomponent',p:230,q:3,rel:.97,lead:4}],
+    prod:[{n:'Høretelefoner',raw:1,lab:.3,base:320,retail:599,q:1},{n:'Bluetooth-højttaler',raw:1.4,lab:.45,base:480,retail:899,q:1},{n:'Smartwatch',raw:2,lab:.8,base:1050,retail:1999,q:2}],
+    deal:[{n:'Elektronikkæden Strøm',t:'Elektronikkæde',v:[100,350],pm:.9,q:1,pay:30,rep:20},{n:'Telebutikken',t:'Telebutikker',v:[60,200],pm:1.05,q:1,pay:30,rep:10},{n:'Gamerbutikken',t:'Specialbutik',v:[30,100],pm:1.15,q:2,pay:14,rep:5},
+      {n:'Varehuset',t:'Varehus',v:[80,250],pm:.95,q:1,pay:30,rep:15},{n:'Online-giganten',t:'Webshop',v:[150,600],pm:.85,q:1,pay:14,rep:10},{n:'Hi-Fi-specialisten',t:'Hi-Fi',v:[20,80],pm:1.35,q:3,pay:14,rep:25},
+      {n:'Firmaudstyr ApS',t:'B2B',v:[50,200],pm:1,q:1,pay:30,rep:0},{n:'Nordisk distributør',t:'Eksport',v:[500,1500],pm:.88,q:2,pay:45,rep:55}]},
+  soft:{n:'Softwarehus',prodRole:'Udvikler',raw:'Serverkapacitet',unit:'enh.',web:.35,ship:0,prodSal:45000,machine:'soft',floorCost:35000,
+    sup:[{n:'BilligHost',p:40,q:1,rel:.85,lead:1},{n:'CloudNord',p:70,q:2,rel:.97,lead:1},{n:'MegaCloud Enterprise',p:110,q:3,rel:.99,lead:2}],
+    prod:[{n:'Basis-licens',raw:.3,lab:.5,base:290,retail:399,q:1},{n:'Pro-licens',raw:.6,lab:1,base:690,retail:899,q:1},{n:'Enterprise-licens',raw:1.5,lab:3,base:2400,retail:3500,q:2}],
+    deal:[{n:'IT-forhandleren DataPlus',t:'IT-forhandler',v:[20,80],pm:.9,q:1,pay:30,rep:15},{n:'Revisorhuset Tal',t:'Revisorer',v:[10,40],pm:1.1,q:1,pay:30,rep:5},{n:'Kommunernes udbud',t:'Offentlig',v:[40,150],pm:.85,q:2,pay:30,rep:40},
+      {n:'Konsulentfirmaet Nord',t:'Konsulenter',v:[10,50],pm:1.05,q:1,pay:14,rep:10},{n:'Webbureauet Pixel',t:'Bureau',v:[5,30],pm:1.2,q:1,pay:14,rep:0},{n:'Bankernes IT-central',t:'Finans',v:[30,120],pm:1.3,q:3,pay:30,rep:45},
+      {n:'Advokathuset',t:'Advokater',v:[8,30],pm:1.15,q:2,pay:14,rep:15},{n:'Nordisk IT-distributør',t:'Eksport',v:[100,400],pm:.88,q:2,pay:45,rep:55}]},
+};
+const ROLE={
+  prod:{n:()=>BR[S.br].prodRole,sal:()=>BR[S.br].prodSal,fl:['prod','kombi'],d:'Producerer varerne.'},
+  salg:{n:()=>'Sælger',sal:()=>33000,fl:['kontor','kombi'],d:'Finder nye forhandlere og kan selv forhandle aftaler.'},
+  mkt:{n:()=>'Marketing',sal:()=>36000,fl:['kontor','kombi'],d:'Giver flere webshop-ordrer og bedre omdømme.'},
+  indk:{n:()=>'Indkøber',sal:()=>35000,fl:['kontor','kombi'],d:'Bestiller råvarer automatisk og får 3 % rabat.'},
+  bogh:{n:()=>'Bogholder',sal:()=>37000,fl:['kontor','kombi'],d:'Laver bogføringen, så du sparer revisoren.'},
+  lager:{n:()=>'Lagermedarbejder',sal:()=>27000,fl:['lager','kombi'],d:'Pakker og sender. Uden lagerfolk kan du kun sende lidt.'},
+  leder:{n:()=>'Driftsleder',sal:()=>52000,fl:['kontor','direktion'],d:'Alle arbejder 6 % bedre og trives lidt bedre.'},
+};
+const RK=Object.keys(ROLE);
+const FT={
+  kombi:{n:'Kombilokale',col:'#9a8a6a',cost:0,d:'Lille rum hvor alt foregår.'},
+  kontor:{n:'Kontor',col:'#4f9de0',cost:20000,d:'Skriveborde til salg, marketing, indkøb, bogholderi og ledelse.'},
+  prod:{n:'Produktion',col:'#e07a5f',cost:null,d:'Maskiner og arbejdspladser til produktionen.'},
+  lager:{n:'Lager',col:'#c9a227',cost:25000,d:'Mere plads til færdige varer (+1.500 stk pr. reol).'},
+  kantine:{n:'Kantine',col:'#5fc27e',cost:35000,d:'Alle trives bedre (+6 trivsel).'},
+  direktion:{n:'Direktion',col:'#c94f4f',cost:40000,d:'Dit eget chefkontor. Du forhandler 4 % bedre.'},
+};
+const BLD=[
+  {n:'Kælderlokalet',floors:1,rent:6000,form:0},
+  {n:'Lille erhvervslejemål',floors:2,rent:18000,form:0},
+  {n:'Kontor med lagerhal',floors:3,rent:45000,form:1},
+  {n:'Erhvervsejendommen',floors:5,rent:120000,form:1},
+  {n:'Hovedsædet',floors:7,rent:350000,form:2},
+  {n:'Koncernhovedkvarteret',floors:10,rent:900000,form:2},
+];
+const FORMS=[{n:'Enkeltmandsvirksomhed',cap:0,credit:25000,rate:.095},{n:'ApS',cap:40000,credit:150000,rate:.075},{n:'A/S',cap:400000,credit:1000000,rate:.06},{n:'Børsnoteret A/S',cap:0,credit:5000000,rate:.05}];
+const STOCKS=[{k:'NRD',n:'Nordlys Energi',p:120,v:.006},{k:'PXG',n:'Pixel Games',p:45,v:.012},{k:'HVB',n:'Havbris Rederi',p:310,v:.005},{k:'GRM',n:'Grøn Mark',p:72,v:.008},{k:'KVT',n:'Kvante Tech',p:220,v:.015},{k:'BGB',n:'Bager Basse',p:28,v:.004}];
+const FN=['Anna','Mads','Sofie','Lucas','Emma','Oliver','Ida','Noah','Freja','William','Clara','Carl','Laura','Emil','Alma','Victor','Ella','Malthe','Josefine','Frederik','Maja','Oscar','Karla','Magnus','Liva','August','Nora','Elias','Agnes','Valdemar','Asta','Anton','Signe','Johan','Mathilde','Theo','Esther','Bertram','Lea','Sebastian','Hanne','Jens','Birgitte','Henrik','Mette','Søren','Lone','Peter','Tina','Lars'];
+const LN=['Jensen','Nielsen','Hansen','Pedersen','Andersen','Christensen','Larsen','Sørensen','Rasmussen','Jørgensen','Petersen','Madsen','Kristensen','Olsen','Thomsen','Poulsen','Møller','Mortensen','Holm','Lund'];
+const SHIRTS=['#4a90e2','#e05252','#5fc27e','#f2c14e','#c67be0','#f28c3c','#2b8a80','#ff8fa3','#7d8a99','#3b5bdb'];
+const HAIRS=['#3b2a20','#1a1420','#a0522d','#e8c170','#d9d9d9','#7a3b1e','#c94f4f','#2a2a40'];
+const STYLES=['short','spiky','long','bun','side'];
+const MONTHS=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const WD=['søn','man','tirs','ons','tors','fre','lør'];
+
+// =====================================================================
+// HELPERS
+// =====================================================================
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function kr(n){n=Math.round(n);const a=Math.abs(n),s=n<0?'−':'';if(a<1e6)return s+a.toLocaleString('da-DK')+' kr';if(a<1e9)return s+(a/1e6).toFixed(2).replace('.',',')+' mio';return s+(a/1e9).toFixed(2).replace('.',',')+' mia'}
+const num=n=>Math.round(n).toLocaleString('da-DK');
+function seeded(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const realDay=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+function toast(t,col){const el=document.createElement('div');el.className='toast';if(col)el.style.borderLeftColor=col;el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),5000);while($('toasts').children.length>4)$('toasts').firstChild.remove()}
+let AC=null;function sfx(f,d,type){if(!S||!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.03,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const ding=()=>{sfx(988,.08);setTimeout(()=>sfx(1319,.15),80)};
+const uid=()=>Math.random().toString(36).slice(2,10);
+function look(){return{c:pick(SHIRTS),h:pick(HAIRS),s:pick(STYLES),g:Math.random()<.25,t:Math.random()<.3?pick(['#d8342c','#1a1420','#3b5bdb']):null}}
+
+// =====================================================================
+// STATE
+// =====================================================================
+const KEY='mitfirma2.save.v1';
+function fresh(){
+  return{v:2,br:null,company:'',boss:{name:'',look:{c:'#3b5bdb',h:'#3b2a20',s:'short',g:false,t:'#d8342c'},sk:{salg:0,led:0,prod:0},f:0,slot:0},
+    gm:8*60, lastReal:Date.now(), cash:75000, form:0, bld:0, floors:[{type:'kombi',slots:4,eq:0}],
+    emps:[],apps:[],postings:[],raw:0,rawQ:2,stock:[0,0,0],stockQ:[2,2,2],target:[300,0,0],retail:null,
+    orders:[],invoices:[],contracts:[],dealers:[],mainSup:1,supDisc:{},autoBuy:true,reorder:200,reorderQty:500,autoSales:false,
+    mktBudget:0,rep:10,agenda:[],late:false,weekend:false,overtime:false,inbox:[],loans:[],lossCarry:0,missed:0,
+    mon:null,reports:[],shippedToday:0,producedToday:0,webToday:0,
+    hold:{},holdCost:{},market:{},extra:null,stats:{units:0,deals:0,meetings:0,hires:0,web:0},milestones:{},sound:true,bankrupt:false,ipo:false,created:Date.now()};
+}
+let S=fresh();
+function hydrate(o){const f=fresh();const s=Object.assign(f,o);s.boss=Object.assign(f.boss,o.boss||{});s.stats=Object.assign(f.stats,o.stats||{});return s}
+try{const r=localStorage.getItem(KEY);if(r)S=hydrate(JSON.parse(r))}catch(e){}
+function initCompany(br,company,bossName,lk){
+  S=fresh();S.br=br;S.company=company||'Mit Firma';S.boss.name=bossName||'Chefen';S.boss.look=lk;
+  const B=BR[br];S.retail=B.prod.map(p=>p.retail);S.target=[B.prod[0].raw>1?120:300,0,0];
+  S.dealers=B.deal.map(()=>({st:'ukendt',rel:50,cd:0}));
+  S.raw=Math.round(150/B.prod[0].raw);S.rawQ=2;
+  STOCKS.forEach(s=>S.market[s.k]={p:s.p,mom:0,hist:[s.p]});
+  S.mon=newMon();
+  inbox(`Velkommen, ${S.boss.name}! Du har startet ${S.company} med ${kr(S.cash)} af din egen opsparing i et lille kælderlokale. Start med at producere varer selv (fanen Chef) og ring rundt til forhandlere.`);
+  save();
+}
+const newMon=()=>({rev:0,revD:0,revW:0,revX:0,cogs:0,wages:0,rent:0,mkt:0,ship:0,other:0,interest:0,setup:0,bookH:0,units:0});
+
+// =====================================================================
+// TIME
+// =====================================================================
+const dayIdx=gm=>Math.floor(gm/1440);
+function dateOf(gm){return new Date(START.getTime()+gm*60000)}
+function hourOf(gm){return (gm%1440)/60}
+const isWeekday=gm=>{const d=dateOf(gm).getDay();return d>=1&&d<=5};
+function workEnd(){return S.overtime?18:16}
+function staffTime(gm){const h=hourOf(gm);return isWeekday(gm)&&h>=8&&h<workEnd()}
+function bossTime(gm){const h=hourOf(gm);if(isWeekday(gm))return h>=8&&h<(S.late?20:17);return S.weekend&&h>=10&&h<16}
+function clockStr(gm){const d=dateOf(gm);const h=Math.floor(hourOf(gm)),m=Math.floor(gm%60);return `${WD[d.getDay()]} ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0,3)} ${d.getFullYear()} · ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`}
+function hoursTxt(h){if(h<1)return Math.round(h*60)+' min';return (Math.round(h*10)/10).toString().replace('.',',')+' t'}
+function realOf(gh){return gh*60/GAME_SPEED} // spiltimer -> rigtige minutter
+function untilTxt(gmT){const d=gmT-S.gm;if(d<=0)return 'nu';const days=Math.floor(d/1440);if(days>=1)return `${days} dag${days>1?'e':''}`;return hoursTxt(d/60)}
+
+// =====================================================================
+// ECONOMY HELPERS
+// =====================================================================
+const BRx=()=>BR[S.br];
+const today=()=>dayIdx(S.gm);
+const empDays=e=>Math.max(0,today()-e.day0);
+function title(e){const d=empDays(e);return d<10?'Ny':d<40?'Øvet':d<120?'Erfaren':d<300?'Ekspert':'Veteran'}
+function expF(e){return .55+.25*Math.min(1,e.yrs/8)+.5*(1-Math.exp(-empDays(e)/60))}
+function moraleF(e){return .6+.4*e.morale/100}
+function hasRole(r){return S.emps.some(e=>e.role===r&&!e.left)}
+function leaderBonus(){return 1+.06*Math.min(3,S.emps.filter(e=>e.role==='leder'&&e.present).length)}
+function power(e){const F=S.floors[e.f];const eq=F?F.eq:0;return e.talent*expF(e)*moraleF(e)*(1+.1*eq)*leaderBonus()*(F&&F.type==='kombi'?.85:1)}
+function marketSal(role,yrs){return Math.round(ROLE[role].sal()*(1+Math.min(.4,.025*yrs))/100)*100}
+function totalSal(){return S.emps.filter(e=>!e.left).reduce((a,e)=>a+e.sal,0)}
+function rent(){return BLD[S.bld].rent}
+function credit(){const avg=avgRev();return FORMS[S.form].credit+Math.round(avg*.5)}
+function avgRev(){const r=S.reports.slice(-3);return r.length?r.reduce((a,x)=>a+x.rev,0)/r.length:0}
+function avgRes(){const r=S.reports.slice(-3);return r.length?r.reduce((a,x)=>a+x.net,0)/r.length:0}
+function debt(){return S.loans.reduce((a,l)=>a+l.left,0)}
+function stockVal(){let v=0;STOCKS.forEach(s=>v+=(S.hold[s.k]||0)*S.market[s.k].p);return v}
+function invVal(){const B=BRx();let v=S.raw*B.sup[1].p;B.prod.forEach((p,i)=>v+=S.stock[i]*p.base*.6);return v}
+function recv(){return S.invoices.reduce((a,i)=>a+i.amt,0)}
+function value(){if(!S.br)return 0;const base=S.cash-debt()+invVal()+recv()+stockVal();const earn=Math.max(0,avgRes())*12*6;return Math.max(0,base+earn)*(S.ipo?1.3:1)}
+function lagerCap(){let c=800;S.floors.forEach(F=>{if(F.type==='lager')c+=F.slots*1500});return c}
+function totalStock(){return S.stock.reduce((a,b)=>a+b,0)}
+function shipCap(){return 150+S.emps.filter(e=>e.role==='lager'&&e.present!==false&&!e.left).reduce((a,e)=>a+power(e)*600,0)}
+function weeklyCap(){return 1000+S.emps.filter(e=>e.role==='lager'&&!e.left).reduce((a,e)=>a+power(e)*3500,0)}
+function supPrice(i){const s=BRx().sup[i];const d=(S.supDisc[i]&&S.supDisc[i].until>today())?S.supDisc[i].pct:0;return s.p*(1-d)*(hasRole('indk')?.97:1)}
+function prodQ(i){return S.stock[i]>0?S.stockQ[i]:S.rawQ}
+function slotOwner(f,slot){if(S.boss.f===f&&S.boss.slot===slot)return 'boss';return S.emps.find(e=>!e.left&&e.f===f&&e.slot===slot)}
+function freeSlotFor(role){for(let f=0;f<S.floors.length;f++){const F=S.floors[f];if(!F||!ROLE[role].fl.includes(F.type))continue;for(let s=0;s<F.slots;s++)if(!slotOwner(f,s))return{f,s}}return null}
+function inbox(txt,acts){S.inbox.unshift({id:uid(),gm:S.gm,txt,acts:acts||[]});S.inbox=S.inbox.slice(0,40)}
+function spend(v,cat){S.cash-=v;if(S.mon&&cat)S.mon[cat]+=v}
+function earn(v,cat){S.cash+=v;if(S.mon){S.mon.rev+=v;if(cat)S.mon[cat]+=v}}
+
+// =====================================================================
+// SIMULATION
+// =====================================================================
+function simulate(gmins){
+  let left=gmins;
+  while(left>0){const m=Math.min(10,left);stepChunk(m);left-=m;if(S.bankrupt)break}
+}
+function stepChunk(m){
+  const t0=S.gm,t1=t0+m;
+  for(let d=dayIdx(t0)+1;d<=dayIdx(t1);d++){S.gm=d*1440;newDay(d)}
+  S.gm=t1;
+  // presence
+  const staff=staffTime(S.gm),day=today();
+  S.emps.forEach(e=>{if(e.left)return;const h=hourOf(S.gm);const p=staff&&e.day0<=day&&!(e.sickUntil>day)&&h>=e.arr&&h<(S.overtime?18:e.dep);e.present=p});
+  const bossOn=bossTime(S.gm)&&!S.bankrupt;
+  // boss agenda
+  if(bossOn&&S.agenda.length){const a=S.agenda[0];const dt=m/60;if(a.k==='prod')bossProduce(dt);a.left-=dt;if(a.left<=0){S.agenda.shift();finishAction(a)}}
+  // production
+  if(staff)produce(m/60);
+  // webshop orders (døgnet rundt, mest om dagen)
+  webshop(m/60);
+  // ship pending web orders
+  if(staff)shipWeb();
+  // job applicants arrive within the hour, supplier deliveries arrive within hours
+  S.postings.forEach(p=>{if(p.next>1e6||p.next<S.gm-1e5)p.next=S.gm;while(p.left>0&&p.next<=S.gm){p.left--;p.next=S.gm+rnd(20,60);const ap=newApplicant(p.role);S.apps.push(ap);toast(`Ny ansøger: ${ap.name} (${ROLE[p.role].n().toLowerCase()})`,'#7fdbff')}});
+  S.postings=S.postings.filter(p=>p.left>0);
+  S.apps=S.apps.filter(a=>S.gm-(a.gm!=null?a.gm:a.day*1440)<3*1440);
+  (S.deliveries||[]).forEach(o=>{if(o.at==null)o.at=o.day*1440;if(o.at<=S.gm&&!o.done){o.done=true;S.rawQ=(S.rawQ*S.raw+o.q*o.qty)/(S.raw+o.qty||1);S.raw+=o.qty;toast(`${BRx().sup[o.s].n} har leveret ${num(o.qty)} ${BRx().unit}`,'#5fd38d');if(o.late)inbox(`${BRx().sup[o.s].n} leverede ${num(o.qty)} ${BRx().unit} ${BRx().raw.toLowerCase()} med forsinkelse.`)}});
+  if(S.deliveries)S.deliveries=S.deliveries.filter(o=>!o.done);
+  // market
+  S._mk=(S._mk||0)+m;while(S._mk>=30){S._mk-=30;stepMarket()}
+}
+function produce(h){
+  const B=BRx();const workers=S.emps.filter(e=>e.role==='prod'&&e.present&&!e.left);
+  let pw=workers.reduce((a,e)=>a+power(e),0);if(S.overtime&&hourOf(S.gm)>=16)pw*=.9;
+  if(pw<=0)return;makeUnits(pw*h,workers.length?workers.reduce((a,e)=>a+expF(e),0)/workers.length:.8);
+}
+function bossProduce(h){makeUnits(.8*(1+.05*S.boss.sk.prod)*h,.8);S.boss.sk.prod=Math.min(10,S.boss.sk.prod+h*.03)}
+function makeUnits(laborHours,skill){
+  const B=BRx();const cap=lagerCap()-totalStock();if(cap<=0)return;
+  const def=B.prod.map((p,i)=>Math.max(0,S.target[i]-S.stock[i]));const tot=def.reduce((a,b)=>a+b,0);if(tot<=0)return;
+  let made=0;
+  B.prod.forEach((p,i)=>{if(!def[i])return;const share=laborHours*def[i]/tot;let u=share/p.lab;u=Math.min(u,def[i],S.raw/p.raw,cap-made);if(u<=0)return;
+    const q=clamp(S.rawQ+(skill>1.05?.3:skill<.7?-.2:0),.5,3.5);S.stockQ[i]=(S.stockQ[i]*S.stock[i]+q*u)/(S.stock[i]+u||1);
+    S.stock[i]+=u;S.raw-=u*p.raw;made+=u});
+  S.producedToday+=made;S.stats.units+=made;if(S.mon)S.mon.units+=made;
+}
+function webDemand(i){
+  const B=BRx(),p=B.prod[i];const mktStaff=S.emps.filter(e=>e.role==='mkt'&&!e.left).reduce((a,e)=>a+power(e),0);
+  const mk=1+Math.sqrt(S.mktBudget/10000)*.6+.25*mktStaff;const pf=Math.pow(p.retail/Math.max(1,S.retail[i]),2.2);const qf=clamp(.7+.15*prodQ(i),.7,1.3);
+  const hr=hourOf(S.gm);const tod=hr>=7&&hr<23?1.3:.4;
+  return B.web*(.2+S.rep/100)*mk*pf*qf*tod*[1,.55,.3][i];
+}
+function webshop(h){
+  for(let i=0;i<3;i++){let lam=webDemand(i)*h;while(lam>0){if(Math.random()<Math.min(1,lam)){S.orders.push({i,q:1+Math.floor(Math.random()*Math.random()*4),gm:S.gm})}lam-=1}}
+  if(S.orders.length>200)S.orders.splice(0,S.orders.length-200);
+  // orders older than 5 days are cancelled
+  const old=S.orders.filter(o=>S.gm-o.gm>5*1440).length;if(old){S.orders=S.orders.filter(o=>S.gm-o.gm<=5*1440);S.rep=Math.max(0,S.rep-.2*old)}
+}
+function shipWeb(){
+  const B=BRx();const cap=shipCap();
+  for(const o of S.orders.slice()){if(S.shippedToday+o.q>cap)break;if(S.stock[o.i]<o.q)continue;
+    S.stock[o.i]-=o.q;S.shippedToday+=o.q;S.webToday+=o.q;S.stats.web+=o.q;S.orders.splice(S.orders.indexOf(o),1);
+    const rev=S.retail[o.i]*o.q/1.25;earn(rev,'revW');spend(B.ship,'ship');S.rep=Math.min(100,S.rep+.02*prodQ(o.i))}
+}
+function newDay(d){
+  const date=dateOf(d*1440);const wd=date.getDay();
+  if(date.getDate()===1)closeMonth(new Date(date.getFullYear(),date.getMonth()-1,1));
+  S.shippedToday=0;S.producedToday=0;S.webToday=0;
+  // invoices due
+  S.invoices.slice().forEach(iv=>{if(iv.due<=d){S.cash+=iv.amt;S.invoices.splice(S.invoices.indexOf(iv),1)}});
+  // marketing spend
+  if(S.mktBudget>0)spend(S.mktBudget/30,'mkt');
+  if(S.mktBudget>0)S.rep=Math.min(100,S.rep+Math.sqrt(S.mktBudget/10000)*.08);
+  S.rep=Math.max(0,S.rep-.02);
+  // weekly dealer deliveries on Monday
+  if(wd>=1&&wd<=5)weeklyDeliveries(d,wd===1);
+  if(wd>=1&&wd<=5)workday(d);
+  S.dealers.forEach(x=>{if(x.cd&&x.cd<=d){x.cd=0;if(x.st==='afvist')x.st='lead'}});
+  // indkøber auto reorder
+  if(S.autoBuy&&hasRole('indk')){const inc=(S.deliveries||[]).reduce((a,o)=>a+o.qty,0);if(S.raw+inc<S.reorder)orderRaw(S.mainSup,S.reorderQty,true)}
+  milestones();
+}
+function workday(d){
+  const B=BRx();
+  S.emps.forEach(e=>{if(e.left||e.day0>d)return;
+    // sickness
+    if(!(e.sickUntil>d)&&Math.random()<.02){e.sickUntil=d+1+Math.floor(Math.random()*3);}
+    // morale toward target
+    const kant=S.floors.some(F=>F.type==='kantine')?6:0;const salF=(e.sal/marketSal(e.role,e.yrs+empDays(e)/250)-1)*120;
+    const target=clamp(68+salF+kant+(hasRole('leder')?4:0)-(S.overtime?12:0)-(S.missed?25:0),5,100);
+    e.morale=clamp(e.morale+(target-e.morale)*.08,0,100);
+    // raise request
+    if(!e.raiseAsk&&empDays(e)>45&&Math.random()<1/80){e.raiseAsk=true;const pct=e.morale<50?8:5;inbox(`${e.name} beder om ${pct} % i lønforhøjelse (nu ${kr(e.sal)}/md).`,[[`Giv ${pct} %`,'raise',e.id+'|'+pct],['Giv 2 %','raise',e.id+'|2'],['Afslå','raiseNo',e.id]])}
+    // quitting
+    if(!e.notice&&e.morale<25&&Math.random()<.06){e.notice=d+14;inbox(`${e.name} har sagt op og stopper om 14 dage. Trivslen var for lav.`,[['Tilbyd 10 % mere i løn','keep',e.id],['Accepter','okQuit',e.id]])}
+    if(e.notice&&e.notice<=d){e.left=true;inbox(`${e.name} er stoppet i firmaet.`)}
+  });
+  S.emps=S.emps.filter(e=>!e.left);
+  // salespeople
+  const sales=S.emps.filter(e=>e.role==='salg'&&e.day0<=d&&!(e.sickUntil>d));
+  sales.forEach(e=>{
+    if(Math.random()<.22*power(e)){const i=findLead();if(i>=0)inbox(`${e.name} har fået ${B.deal[i].n} interesseret i et møde.`)}
+    if(S.autoSales&&Math.random()<.35){const i=S.dealers.findIndex((x,j)=>x.st==='lead'&&S.rep>=B.deal[j].rep);if(i>=0)autoDeal(i,e)}
+  });
+  // renewals
+  S.contracts.forEach(c=>{if(c.weeks===1&&!c.warned){c.warned=true;inbox(`Kontrakten med ${B.deal[c.d].n} udløber efter næste levering.`,[['Forhandl ny aftale','meet',String(c.d)]])}});
+}
+function findLead(){const B=BRx();const cand=S.dealers.map((x,i)=>i).filter(i=>S.dealers[i].st==='ukendt'&&S.rep>=B.deal[i].rep*.8);if(!cand.length)return -1;const i=pick(cand);S.dealers[i].st='lead';return i}
+function weeklyDeliveries(d,monday){
+  const B=BRx();let cap=weeklyCap()/5;
+  S.contracts.forEach(c=>{const p=c.p;const want=Math.round(c.vol/5);const can=Math.min(want,Math.floor(S.stock[p]),Math.floor(cap));cap-=can;S.stock[p]-=can;
+    const amt=can*c.price;if(can>0){S.invoices.push({amt,due:d+payDays(B.deal[c.d]),from:B.deal[c.d].n});S.mon.rev+=amt;S.mon.revD+=amt}
+    const dl=S.dealers[c.d];
+    if(can<want){dl.rel=Math.max(0,dl.rel-4);S.rep=Math.max(0,S.rep-.6);if(!c.missMsg||c.missMsg<d-2){c.missMsg=d;inbox(`Manglende levering til ${B.deal[c.d].n}: kun ${num(can)} af ${num(want)} stk i dag. De er utilfredse.`)}}
+    else{dl.rel=Math.min(100,dl.rel+1);S.rep=Math.min(100,S.rep+.12)}
+    if(prodQ(p)<B.deal[c.d].q)dl.rel=Math.max(0,dl.rel-1.5);
+    if(monday)c.weeks--;});
+  if(!monday)return;
+  S.contracts.filter(c=>c.weeks<=0).forEach(c=>{const dl=S.dealers[c.d];dl.st=dl.rel<25?'afvist':'lead';if(dl.rel<25){dl.cd=d+30;inbox(`${B.deal[c.d].n} vil ikke forny kontrakten. De var for utilfredse med leveringerne.`)}else inbox(`Kontrakten med ${B.deal[c.d].n} er udløbet. Book et møde for at forny den.`,[['Book møde','meet',String(c.d)]])});
+  S.contracts=S.contracts.filter(c=>c.weeks>0);
+}
+function closeMonth(md){
+  const M=S.mon||newMon();const B=BRx();
+  const wages=totalSal()*(S.overtime?1.12:1);
+  const revisor=hasRole('bogh')?0:(M.bookH>=4?2500:8000);
+  const other=Math.round(1500+rent()*.06+S.floors.length*800)+revisor;
+  const od=S.cash<0?-S.cash*.1/12:0;let li=0,inst=0;S.loans.forEach(l=>{const i=l.left*l.rate/12;li+=i;const p=Math.min(l.left,l.amt/l.months);inst+=p;l.left-=p});S.loans=S.loans.filter(l=>l.left>1);
+  const interest=od+li;
+  S.cash-=wages+rent()+other+interest+inst;
+  M.wages+=wages;M.rent+=rent();M.other+=other;M.interest+=interest;
+  const cost=M.cogs+M.wages+M.rent+M.mkt+M.ship+M.other+M.interest+M.setup;
+  const pre=M.rev-cost;let tax=0;
+  if(pre<0)S.lossCarry+=-pre;else{const tb=Math.max(0,pre-S.lossCarry);S.lossCarry=Math.max(0,S.lossCarry-pre);tax=S.form>0?tb*.22:tb*.37}
+  S.cash-=tax;
+  const rep={m:md.getMonth(),y:md.getFullYear(),rev:M.rev,revD:M.revD,revW:M.revW,revX:M.revX,cogs:M.cogs,wages:M.wages,rent:M.rent,mkt:M.mkt,ship:M.ship,other:M.other,interest:M.interest,setup:M.setup,pre,tax,net:pre-tax,inst,units:M.units,cash:S.cash};
+  S.reports.push(rep);S.reports=S.reports.slice(-36);S.mon=newMon();
+  if(S.cash<-credit()){S.missed++;S.emps.forEach(e=>e.morale=Math.max(0,e.morale-25));inbox(`Banken har afvist betalinger! Du er over din kassekredit på ${kr(credit())}. Medarbejderne fik ikke deres løn til tiden. Skaf penge hurtigst muligt.`);if(S.missed>=3){S.bankrupt=true}}
+  else S.missed=0;
+  pendingReport=rep;
+}
+let pendingReport=null,shownReport=null;
+function stepMarket(){STOCKS.forEach(s=>{const m=S.market[s.k];if(!m)return;if(Math.random()<.05)m.mom=rnd(-1,1.15)*s.v*.5;m.p=Math.max(1,m.p*(1+m.mom+(Math.random()*2-1)*s.v));m.hist.push(m.p);if(m.hist.length>60)m.hist.shift()})}
+function milestones(){
+  const M=S.milestones;const add=(k,t)=>{if(!M[k]){M[k]=S.gm;inbox(`Milepæl: ${t}`);toast('Milepæl: '+t,'#ffcc4d');ding()}};
+  if(S.contracts.length)add('kontrakt','Første forhandleraftale');
+  if(S.emps.length>=1)add('ansat','Første medarbejder');
+  if(S.form>=1)add('aps','Firmaet er et ApS');
+  if(S.emps.length>=10)add('ti','10 medarbejdere');
+  if(S.reports.some(r=>r.rev>=1e6))add('mio','1 mio. kr i omsætning på en måned');
+  if(S.form>=2)add('as','Firmaet er et A/S');
+  if(S.emps.length>=50)add('halvt','50 medarbejdere');
+  if(S.bld>=5)add('hq','Koncernhovedkvarteret');
+  if(S.reports.some(r=>r.rev>=2e7))add('tyve','20 mio. kr i omsætning på en måned');
+  if(S.ipo)add('ipo','Børsnoteret');
+}
+const MILES=['kontrakt','ansat','aps','ti','mio','as','halvt','hq','tyve','ipo'];
+function progress(){return Object.keys(S.milestones).filter(k=>MILES.includes(k)).length/MILES.length*100}
+
+// =====================================================================
+// ACTIONS
+// =====================================================================
+const BA={
+  prod:{n:'Producér selv',h:1,d:'Du står selv ved maskinen i en time.'},
+  ring:{n:'Ring til nye forhandlere',h:.5,d:'Chance for at finde en forhandler, der vil mødes.'},
+  netv:{n:'Netværksarrangement',h:1.5,cost:1500,d:'Godt sted at møde nye forhandlere.'},
+  messe:{n:'Stand på messe',h:4,cost:18000,d:'Giver 2–3 nye forhandlere og bedre omdømme.'},
+  bogf:{n:'Bogføring',h:1,d:'To gange bogføring om måneden sparer 5.500 kr til revisoren.'},
+  lev:{n:'Forhandl med leverandør',h:.5,d:'Få rabat hos en leverandør i 90 dage.'},
+  samtale:{n:'Medarbejdersamtale',h:.25,d:'Bedre trivsel for en medarbejder.'},
+  interview:{n:'Jobsamtale',h:.25,d:'Lær ansøgeren at kende, før du giver et tilbud.'},
+  meeting:{n:'Møde',h:1,d:''},
+  oplaeg:{n:'Holder oplæg',h:1,d:''},
+  bank:{n:'Bankmøde',h:1,d:''},
+};
+function queue(k,arg,label){
+  if(S.agenda.length>=8)return toast('Din kalender er fuld');const a=BA[k];
+  if(a.cost){if(S.cash-a.cost<-credit())return toast('Banken vil ikke betale det');spend(a.cost,'other')}
+  S.agenda.push({k,arg,left:a.h,h:a.h,label:label||a.n});sfx(523,.06);save();render(true);
+}
+function finishAction(a){
+  const B=BRx(),sk=S.boss.sk;
+  if(a.k==='prod')toast('Du er færdig i produktionen');
+  if(a.k==='ring'){sk.salg=Math.min(10,sk.salg+.15);if(Math.random()<.4+.04*sk.salg){const i=findLead();if(i>=0){inbox(`Du ringede rundt: ${B.deal[i].n} vil gerne mødes.`,[['Hold møde','meet',String(i)]]);toast(`${B.deal[i].n} vil gerne mødes!`,'#5fd38d')}else inbox('Du ringede rundt, men alle forhandlere, du kan nå lige nu, kender dig allerede. Få bedre omdømme for at nå de store.')}else inbox('Du ringede rundt i en time, men ingen havde tid til et møde.')}
+  if(a.k==='netv'){sk.salg=Math.min(10,sk.salg+.25);if(Math.random()<.7){const i=findLead();if(i>=0)inbox(`Til netværksarrangementet mødte du en indkøber fra ${B.deal[i].n}.`,[['Hold møde','meet',String(i)]])}}
+  if(a.k==='messe'){let n=0;for(let k=0;k<3;k++)if(Math.random()<.8&&findLead()>=0)n++;S.rep=Math.min(100,S.rep+3);sk.salg=Math.min(10,sk.salg+.3);inbox(`Messen gav ${n} nye forhandlere, der vil mødes, og bedre omdømme.`)}
+  if(a.k==='bogf'){S.mon.bookH+=2;toast('Bogføringen er opdateret')}
+  if(a.k==='lev'){const i=+a.arg;const cur=S.supDisc[i]&&S.supDisc[i].until>today()?S.supDisc[i].pct:0;const add=.03+.004*sk.salg;S.supDisc[i]={pct:Math.min(.15,cur+add),until:today()+90};sk.salg=Math.min(10,sk.salg+.1);inbox(`${B.sup[a.arg].n} giver dig nu ${Math.round(S.supDisc[i].pct*100)} % rabat i 90 dage.`)}
+  if(a.k==='samtale'){const e=S.emps.find(x=>x.id===a.arg);if(e){e.morale=Math.min(100,e.morale+12+2*sk.led);toast(`God samtale med ${e.name}`)}sk.led=Math.min(10,sk.led+.15)}
+  if(a.k==='interview'){const ap=S.apps.find(x=>x.id===a.arg);if(ap){ap.known=true;inbox(`Jobsamtale med ${ap.name}: ${'★'.repeat(ap.stars)} ${ap.note}.`,[['Giv tilbud','offer',ap.id]])}sk.led=Math.min(10,sk.led+.05)}
+  if(a.k==='oplaeg'){const x=S.extra&&S.extra.list.find(y=>y.id===a.arg);if(x){x.done=true;earn(x.pay,'revX');inbox(`Oplægget gik godt. Du fik ${kr(x.pay)}.`);ding()}}
+  if(a.k==='meeting')toast('Chefen er tilbage fra mødet');
+  save();
+}
+function cancelAgenda(i){const a=S.agenda[i];if(!a||a.k==='meeting'||a.k==='bank')return;S.agenda.splice(i,1);render(true)}
+// ---------- raw materials ----------
+const leadMin=s=>BRx().sup[s].lead*60; // leveringstid: "dage" i data = spiltimer
+const payDays=d=>Math.max(2,Math.ceil(d.pay/3));
+function orderRaw(s,qty,auto){
+  const B=BRx(),sup=B.sup[s];const cost=supPrice(s)*qty;if(S.cash-cost<-credit()){if(!auto)toast('Banken vil ikke betale det');return}
+  spend(cost,'cogs');const late=Math.random()>sup.rel;const at=S.gm+leadMin(s)+(late?rnd(60,240):0);
+  (S.deliveries=S.deliveries||[]).push({s,qty,q:sup.q,at,late});
+  if(!auto)toast(`Bestilt ${num(qty)} ${B.unit} hos ${sup.n}. Leveres om ca. ${hoursTxt(leadMin(s)/60)} spiltid.`);else inbox(`Indkøberen har bestilt ${num(qty)} ${B.unit} ${B.raw.toLowerCase()} hos ${sup.n} (${kr(cost)}).`);
+  sfx(600,.06);render(true);
+}
+// ---------- hiring ----------
+function newApplicant(role){
+  const yrs=Math.floor(Math.random()*Math.random()*16);const talent=clamp(rnd(.7,1.15)+(Math.random()<.15?.15:0),.7,1.3);
+  const stars=talent<.8?1:talent<.92?2:talent<1.04?3:talent<1.16?4:5;
+  const want=Math.round(marketSal(role,yrs)*rnd(.95,1.15)/100)*100;
+  const notes=stars>=4?['virker meget dygtig og engageret','har stærke referencer','imponerede med konkrete eksempler']:stars<=2?['virkede usikker','har svage referencer','var lidt uforberedt']:['virker solid','har gode referencer','passer fint ind'];
+  return{id:uid(),name:pick(FN)+' '+pick(LN),age:20+yrs+Math.floor(Math.random()*8),role,yrs,talent,stars,want,known:false,note:pick(notes),day:today(),gm:S.gm,look:look()};
+}
+function postJob(role){if(S.postings.some(p=>p.role===role))return toast('Der er allerede et opslag for den stilling');const c=3500;if(S.cash-c<-credit())return;spend(c,'other');S.postings.push({role,left:4+Math.floor(Math.random()*3),next:S.gm+rnd(10,30)});inbox(`Jobopslag som ${ROLE[role].n().toLowerCase()} er lagt ud på jobportalen (${kr(c)}). De første ansøgere kommer inden for få minutter.`);render(true)}
+function makeOffer(apId,salary){
+  const ap=S.apps.find(x=>x.id===apId);if(!ap)return;const slot=freeSlotFor(ap.role);if(!slot)return 'Der er ingen ledig arbejdsplads til den rolle. Indret en etage under Kontor.';
+  const r=salary/ap.want;const ok=r>=1||(r>=.95&&Math.random()<.5)||(r>=.9&&Math.random()<.15);
+  if(!ok){ap.want=Math.round(ap.want*1.02/100)*100;return `${ap.name.split(' ')[0]} takker nej. Forventningen var nærmere ${kr(ap.want)}.`}
+  const now_=hourOf(S.gm)<workEnd()-1;let sDay=today();if(!isWeekday(S.gm)||!now_){sDay=today()+1;while(!isWeekday(sDay*1440))sDay++}
+  const e={id:ap.id,name:ap.name.split(' ')[0],full:ap.name,role:ap.role,yrs:ap.yrs,talent:ap.talent,stars:ap.stars,known:ap.known,sal:salary,morale:clamp(65+(salary/ap.want-1)*150,40,95),look:ap.look,f:slot.f,slot:slot.s,day0:sDay,arr:rnd(7.6,8.4),dep:rnd(15.8,16.5),phase:Math.random()*6};
+  S.emps.push(e);S.apps=S.apps.filter(x=>x!==ap);S.stats.hires++;inbox(sDay===today()?`${e.full} har sagt ja og møder ind med det samme.`:`${e.full} har sagt ja og starter ${WD[dateOf(sDay*1440).getDay()]}dag morgen.`);ding();save();return true;
+}
+function fireEmp(id){const e=S.emps.find(x=>x.id===id);if(!e)return;spend(e.sal,'wages');S.emps=S.emps.filter(x=>x!==e);S.emps.forEach(x=>x.morale=Math.max(0,x.morale-4));inbox(`${e.name} er afskediget. Du betalte en måneds løn i opsigelse.`);sel=null;render(true)}
+// ---------- negotiation ----------
+let NEG=null;
+function maxPrice(i,p,vol,weeks){
+  const B=BRx(),d=B.deal[i],pr=B.prod[p];const q=prodQ(p);const qf=q+.01<d.q?.72:1+.05*(q-d.q);
+  const vf=1-.08*(vol-d.v[0])/Math.max(1,d.v[1]-d.v[0]);const wf=1+.008*(weeks/4-1);
+  const dir=S.floors.some(F=>F.type==='direktion')?1.04:1;
+  return pr.base*d.pm*qf*vf*wf*(1+.025*S.boss.sk.salg+.0012*S.rep)*(.9+.2*S.dealers[i].rel/100)*dir*NEG_noise;
+}
+let NEG_noise=1;
+function startMeeting(i){
+  const B=BRx(),dl=S.dealers[i];
+  if(!bossTime(S.gm)||!isWeekday(S.gm))return toast('Forhandlere holder kun møder på hverdage i arbejdstiden');
+  if(S.agenda.length&&S.agenda[0].k!=='prod')return toast('Du er optaget. Vent til din kalender er tom, eller fjern punkter fra den.');
+  if(S.rep<B.deal[i].rep)return toast(`${B.deal[i].n} vil først mødes, når dit omdømme er mindst ${B.deal[i].rep}.`);
+  if(dl.st==='afvist')return toast('De vil ikke mødes lige nu');
+  if(S.agenda.length&&S.agenda[0].k==='prod')S.agenda.shift();
+  S.agenda.unshift({k:'meeting',left:1,h:1,label:'Møde hos '+B.deal[i].n});
+  NEG_noise=rnd(.95,1.05);
+  const d=B.deal[i];const ok=B.prod.map((p,j)=>j).filter(j=>S.target[j]>0||S.stock[j]>0);
+  NEG={i,p:ok[0]||0,vol:Math.round((d.v[0]+d.v[1])/2/10)*10,weeks:12,price:Math.round(B.prod[ok[0]||0].base*d.pm*1.15),pat:3,msg:`Indkøberen fra <b>${esc(d.n)}</b> tager imod dig. "Vi køber typisk ${num(d.v[0])}–${num(d.v[1])} stk om ugen og betaler ${payDays(d)} dage netto. Hvad kan du tilbyde?"`,counter:null,done:false};
+  S.stats.meetings++;sfx(440,.08);openModal('neg');
+}
+function negOffer(){
+  const n=NEG;const B=BRx();const mp=maxPrice(n.i,n.p,n.vol,n.weeks);const r=n.price/mp;
+  if(r<=1){closeDeal(n.price);return}
+  n.pat--;
+  if(r<=1.15&&n.pat>0){n.counter=Math.floor(mp*(1-.015*(3-n.pat))*rnd(.97,1));n.msg=r<1.05?`"Vi er tæt på. Kan du gå med til <b>${kr(n.counter)}</b> pr. stk?"`:`"Det er lidt over vores budget. Vi kan betale <b>${kr(n.counter)}</b> pr. stk."`}
+  else if(n.pat>0){n.counter=null;n.msg=`"Det er alt for dyrt for os. Det skal ned et godt stykke." <i>(De virker irriterede.)</i>`}
+  else{n.done=true;n.msg=`"Vi kommer ikke længere i dag. Tak for mødet." Ingen aftale denne gang.`;S.dealers[n.i].st='afvist';S.dealers[n.i].cd=today()+10;S.boss.sk.salg=Math.min(10,S.boss.sk.salg+.1)}
+  renderModal();
+}
+function closeDeal(price){
+  const n=NEG,B=BRx();const c={id:uid(),d:n.i,p:n.p,price,vol:n.vol,weeks:n.weeks,total:n.weeks};
+  S.contracts=S.contracts.filter(x=>x.d!==n.i);S.contracts.push(c);S.dealers[n.i].st='kunde';S.stats.deals++;
+  S.boss.sk.salg=Math.min(10,S.boss.sk.salg+.35);
+  n.done=true;n.msg=`"Det har vi en aftale!" Du har solgt ${num(n.vol)} stk ${esc(B.prod[n.p].n)} om ugen til <b>${kr(price)}</b> pr. stk i ${n.weeks} uger. Det er ca. <b>${kr(price*n.vol*4.33)}</b> om måneden. Leveringerne starter næste hverdag.`;
+  ding();save();renderModal();
+}
+function autoDeal(i,e){
+  const B=BRx(),d=B.deal[i];const p=B.prod.map((x,j)=>j).filter(j=>S.target[j]>0&&prodQ(j)>=d.q)[0];if(p==null)return;
+  NEG_noise=1;const vol=Math.round((d.v[0]+d.v[1])/2/10)*10;const mp=maxPrice(i,p,vol,12);const price=Math.round(mp*(.8+.08*power(e)));
+  S.contracts=S.contracts.filter(x=>x.d!==i);S.contracts.push({id:uid(),d:i,p,price,vol,weeks:12,total:12});S.dealers[i].st='kunde';S.stats.deals++;
+  inbox(`${e.name} har lavet en aftale med ${d.n}: ${num(vol)} stk ${B.prod[p].n} om ugen til ${kr(price)} i 12 uger.`);
+}
+// ---------- loans & form ----------
+function loanMax(){return Math.max(100000*(S.form+1),Math.round(avgRev()*4))-debt()}
+function takeLoan(amt,months){const r=FORMS[S.form].rate+(S.missed?.03:0);S.loans.push({amt,left:amt,rate:r,months});S.cash+=amt;inbox(`Du har lånt ${kr(amt)} over ${months/12} år til ${(r*100).toFixed(1).replace('.',',')} % i rente.`);ding();save()}
+function upgradeForm(){const nf=S.form+1;if(nf>2)return;const need=FORMS[nf].cap;if(S.cash<need)return toast(`Du skal have mindst ${kr(need)} på kontoen som selskabskapital`);spend(nf===1?670:2500,'other');S.form=nf;inbox(`${S.company} er nu et ${FORMS[nf].n}. Højere kassekredit, lavere rente og større lejemål er åbnet.`);ding();render(true)}
+function ipo(){if(S.form<2||S.ipo)return;if(value()<2e8||S.emps.length<40)return;const cash=value()*.2;S.cash+=cash;S.ipo=true;S.form=3;inbox(`${S.company} er børsnoteret! Børsen gav ${kr(cash)} i ny kapital.`);ding();render(true)}
+// ---------- office ----------
+function floorCost(type){return type==='prod'?BRx().floorCost:FT[type].cost}
+function buildFloor(f,type){if(S.floors[f])return;const c=floorCost(type);if(S.cash-c<-credit())return toast('Banken vil ikke betale det');spend(c,'setup');S.floors[f]={type,slots:4,eq:0};if(type==='direktion'&&S.floors[S.boss.f]&&S.floors[S.boss.f].type!=='direktion'){S.boss.f=f;S.boss.slot=0}inbox(`${FT[type].n} er indrettet på ${floorName(f)}.`);sfx(523,.15);render(true)}
+function addSlots(f){const F=S.floors[f];if(!F||F.slots>=8||F.type==='kantine')return;const c=Math.round((floorCost(F.type)||20000)*.5);if(S.cash-c<-credit())return;spend(c,'setup');F.slots+=2;render(true)}
+function upEq(f){const F=S.floors[f];if(!F||F.eq>=3)return;const c=Math.round((floorCost(F.type)||20000)*(F.eq+1));if(S.cash-c<-credit())return;spend(c,'setup');F.eq++;render(true)}
+function moveTo(b){if(b<=S.bld)return;const Bn=BLD[b];if(S.form<Bn.form)return;const c=Bn.rent*2;if(S.cash-c<-credit())return toast('Du har ikke råd til flytningen');spend(c,'setup');S.bld=b;while(S.floors.length<Bn.floors)S.floors.push(null);inbox(`Flyttet til ${Bn.n}. Husleje ${kr(Bn.rent)}/md.`);cur.f=0;ding();render(true)}
+const floorName=f=>f===0?'stueetagen':f+'. sal';
+
+// =====================================================================
+// DAILY EXTRA TASKS (rigtig dag)
+// =====================================================================
+const CLIENTS=['Kvik Fragt','Fjordhotellet','Byens Pizza','Grøn Gartner','Aarhus Sejlklub','Lyset Biograf','Tandlæge Smil','Møllers Maskiner','Bondegården','Skolen på Bakken','Idrætsforeningen','Revisorhuset'];
+function ensureExtra(){
+  const k=realDay();if(S.extra&&S.extra.key===k)return;
+  const r=seeded([...k].reduce((a,c)=>a*31+c.charCodeAt(0),9));const B=BRx();const scale=Math.max(1,Math.pow(Math.max(1,avgRev())/80000,.6));
+  const list=[];
+  for(let n=0;n<2;n++){const p=Math.floor(r()*Math.min(3,1+(S.target.filter(x=>x>0).length)));const qty=Math.max(5,Math.round((B.prod[p].raw>1?20:60)*scale*(.6+r())/5)*5);const mult=1.3+r()*.5;
+    list.push({id:'x'+n,k:'order',p,qty,pay:Math.round(B.prod[p].base*mult*qty),txt:`${CLIENTS[Math.floor(r()*CLIENTS.length)]} skal bruge ${num(qty)} stk ${B.prod[p].n} i dag`})}
+  list.push({id:'x2',k:'talk',pay:Math.round(6000*scale*(.8+r()*.6)),txt:pick(['Hold oplæg for nye iværksættere','Hold foredrag på handelsskolen','Vær gæst i en erhvervspodcast'])+' (1 time af din tid)'});
+  S.extra={key:k,list};
+}
+function doExtra(id){const x=S.extra.list.find(y=>y.id===id);if(!x||x.done)return;
+  if(x.k==='order'){if(S.stock[x.p]<x.qty)return toast('Du har ikke nok på lager');S.stock[x.p]-=x.qty;x.done=true;earn(x.pay,'revX');ding();toast(`Leveret! +${kr(x.pay)}`,'#ffcc4d')}
+  if(x.k==='talk'){if(S.agenda.some(a=>a.arg===x.id))return;x.queued=true;S.agenda.push({k:'oplaeg',arg:x.id,left:1,h:1,label:'Oplæg'});toast('Oplægget er sat i din kalender')}
+  render(true)}
+
+// =====================================================================
+// PIXEL RENDERING
+// =====================================================================
+const LW=440,LH=240,WALL=52,OUT='#1a1420',SKIN='#f5c9a0';
+const lo=document.createElement('canvas');lo.width=LW;lo.height=LH;const g=lo.getContext('2d');
+const cv=$('cv'),cx=cv.getContext('2d');
+function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function ob(x,y,w,h,c){r(x,y,w,h,OUT);r(x+1,y+1,w-2,h-2,c)}
+function frm(x,y,w,h,c){r(x,y,w,1,c);r(x,y+h-1,w,1,c);r(x,y,1,h,c);r(x+w-1,y,1,h,c)}
+function plant(x,y){ob(x-6,y+6,12,10,'#c9673f');r(x-7,y-4,14,8,'#2f8a3e');r(x-4,y-9,8,6,'#3fa24e');r(x-9,y-1,4,4,'#3fa24e');r(x+5,y-2,4,4,'#2f8a3e');r(x-2,y-7,2,2,'#6dd07b')}
+function slotPos(i){return{cx:110+(i%4)*92,dy:i<4?100:178}}
+function drawHead(p,x,y0,t,look_,cheer){
+  const L=p.look,hair=L.h,st=L.s;ob(x-8,y0,16,15,SKIN);r(x-9,y0+6,1,3,SKIN);r(x+8,y0+6,1,3,SKIN);
+  if(st==='short'||st==='spiky'){ob(x-8,y0-2,16,6,hair);r(x-8,y0+3,2,4,hair);r(x+6,y0+3,2,4,hair);if(st==='spiky'){r(x-6,y0-4,2,2,hair);r(x-1,y0-5,2,3,hair);r(x+4,y0-4,2,2,hair)}}
+  else if(st==='long'){r(x-7,y0,14,4,hair);r(x-7,y0+4,2,2,hair);r(x+5,y0+4,2,2,hair)}
+  else if(st==='bun'){ob(x-4,y0-6,8,6,hair);ob(x-8,y0-2,16,5,hair)}
+  else{ob(x-8,y0-2,16,5,hair);r(x-8,y0+3,2,6,hair);r(x+6,y0+3,2,6,hair)}
+  const tt=t+(p.phase||0);const blink=(tt%4)<.14;let lk=look_;if(lk==null)lk=p.busy?1:((Math.floor(tt/2.5)%3)-1);
+  for(const ex of [x-6,x+1]){if(blink)r(ex,y0+7,5,1,OUT);else{r(ex,y0+5,5,4,'#fff');r(ex+2+lk,y0+6,2,3,OUT)}}
+  if(L.g){frm(x-7,y0+4,7,6,OUT);frm(x,y0+4,7,6,OUT)}
+  r(x-6,y0+10,2,1,'#f09a8a');r(x+4,y0+10,2,1,'#f09a8a');
+  if(cheer)r(x-2,y0+11,4,2,'#7a2e2e');else if(p.sad)r(x-2,y0+12,4,1,'#5a5a8a');else r(x-2,y0+12,4,1,'#9a4a4a');
+}
+function drawSeated(p,x,dy,t,f,big){
+  const bob=(p.busy&&f%4<2)?1:0;const y0=dy-26+bob;const L=p.look;
+  ob(x-11,dy-22,22,18,big?'#5a3a1a':'#e07a5f');r(x-9,dy-20,18,3,big?'#7a5230':'#f0937a');
+  if(L.s==='long')ob(x-9,y0-1,18,21,L.h);
+  ob(x-9,y0+13,18,16,L.c);r(x-2,y0+14,4,2,'#fff');if(L.t)r(x-1,y0+15,2,6,L.t);
+  ob(x-12,y0+15,5,12,L.c);ob(x+7,y0+15,5,12,L.c);drawHead(p,x,y0,t,null,false);
+}
+function drawStanding(p,x,y,moving,f,t,carry){
+  x=Math.round(x);y=Math.round(y);const L=p.look;const st=moving?(f%4<2?1:-1):0;r(x-7,y-1,14,2,'rgba(0,0,0,.2)');const y0=y-34;
+  if(L.s==='long')ob(x-9,y0-1,18,21,L.h);
+  ob(x-6,y-9-(st>0?1:0),5,8,'#2f3550');ob(x+1,y-9-(st<0?1:0),5,8,'#2f3550');r(x-6,y-2,5,2,'#222');r(x+1,y-2,5,2,'#222');
+  ob(x-8,y0+14,16,13,L.c);r(x-2,y0+15,4,2,'#fff');if(L.t)r(x-1,y0+16,2,6,L.t);
+  ob(x-11,y0+15+st,4,10,L.c);ob(x+7,y0+15-st,4,10,L.c);r(x-10,y0+24+st,3,2,SKIN);r(x+8,y0+24-st,3,2,SKIN);
+  if(carry==='bag')ob(x+9,y0+20,8,7,'#7a5230');if(carry==='box')ob(x-7,y0+15,14,10,'#c9a227');
+  drawHead(p,x,y0,t,moving?(p.face||0):null,false);
+}
+function drawDesk(x,dy,p,f,boss){
+  r(x-26,dy+26,52,3,'rgba(0,0,0,.15)');
+  const top=boss?'#7a5230':'#eeb27a',fr=boss?'#5a3a1a':'#c97c48',ins=boss?'#4a2f15':'#b56a3a';
+  ob(x-26,dy,52,10,top);r(x-25,dy+1,50,1,'#ffffff44');ob(x-26,dy+9,52,15,fr);r(x-22,dy+12,44,8,ins);r(x-25,dy+24,3,4,OUT);r(x+22,dy+24,3,4,OUT);
+  ob(x-9,dy+2,18,6,'#e6e6ee');for(let i=0;i<7;i++)r(x-7+i*2,dy+4,1,1,'#9a9aaa');
+  if(boss){ob(x-24,dy+1,14,5,'#ffcc4d');r(x-22,dy+3,10,1,OUT)}else{ob(x-21,dy-2,6,7,p?p.look.c:'#888');r(x-15,dy,2,3,OUT)}
+  r(x+16,dy-2,4,4,'#3a3a44');ob(x+8,dy-18,20,17,'#3b3f4a');const sx=x+10,sy=dy-16;
+  if(p&&p.busy){r(sx,sy,16,12,'#10141f');const cols=['#7fdbff','#ffcc4d','#5fd38d','#ff8fa3'];for(let i=0;i<5;i++){const k=(i+f)*37%11;r(sx+1+(k%3),sy+1+i*2,3+(k*3)%11,1,cols[k%4])}}
+  else if(p)r(sx,sy,16,12,'#2c3a6b');else r(sx,sy,16,12,'#141820');
+  if(p&&!p.away){if(p.busy){r(x-8,dy+1+(f%2),4,3,SKIN);r(x+4,dy+1+((f+1)%2),4,3,SKIN)}else{r(x-11,dy+1,4,3,SKIN);r(x+7,dy+1,4,3,SKIN)}}
+}
+function emptyChair(x,dy,big){ob(x-11,dy-22,22,18,big?'#5a3a1a':'#e07a5f');r(x-9,dy-20,18,3,big?'#7a5230':'#f0937a')}
+function drawMachine(kind,x,dy,on,t,f){
+  if(kind==='kaffe'){ob(x-26,dy+4,24,20,'#5a4636');r(x-24,dy+6,20,3,'#7a5e4a');for(let i=0;i<3;i++)ob(x-24+i*7,dy-4,6,9,'#c9a26a');
+    ob(x-2,dy-22,30,46,'#3a3a44');const a=on?t*6:0;r(x+12+Math.cos(a)*7,dy-6+Math.sin(a)*7,3,3,'#ffcc4d');r(x+12-Math.cos(a)*7,dy-6-Math.sin(a)*7,3,3,'#c97c48');frm(x+3,dy-15,20,20,'#666');ob(x+8,dy-32,6,10,'#555');if(on&&f%3===0)r(x+9,dy-36-(f%6),3,3,'#dddddd88');ob(x+2,dy+14,22,8,'#6b4a2a')}
+  if(kind==='toj'){ob(x-26,dy,52,12,'#c9a26a');ob(x-26,dy+11,52,13,'#8a6b4a');ob(x-8,dy-14,24,15,'#f4f4f4');r(x+10,dy-10,4,12,'#ddd');r(x+12,dy+(on?(f%2):0),1,4,'#555');ob(x-24,dy+2,14,6,pick?['#e05252','#4a90e2','#5fc27e'][Math.floor(x/30)%3]:'#e05252');r(x-20,dy+3,6,1,'#fff8')}
+  if(kind==='el'){ob(x-26,dy,52,12,'#7d8a99');ob(x-26,dy+11,52,13,'#5a6475');ob(x-10,dy+2,20,7,'#1f6b3f');for(let i=0;i<5;i++)r(x-8+i*4,dy+4,2,2,'#ffcc4d');ob(x+14,dy-8,4,10,'#3a3a44');if(on&&f%4<2){r(x+8,dy+2,2,2,'#fff');r(x+6,dy-2-(f%3),2,2,'#cccccc88')}ob(x-24,dy-12,12,12,'#3b3f4a');r(x-22,dy-10,8,8,'#7fdbff')}
+  if(kind==='soft'){drawDesk(x,dy,{busy:on,look:{c:'#4a90e2'}},f,false);ob(x-30,dy-18,20,17,'#3b3f4a');r(x-28,dy-16,16,12,on?'#10141f':'#2c3a6b');if(on)for(let i=0;i<4;i++)r(x-27,dy-15+i*3,6+(i*5+f)%9,1,'#5fd38d')}
+}
+function drawShelf(x,dy,fill){ob(x-26,dy-30,52,58,'#7a5230');for(let l=0;l<3;l++){r(x-24,dy-10+l*18,48,2,OUT);const n=Math.round(clamp(fill*3-l,0,1)*5);for(let i=0;i<n;i++)ob(x-23+i*9,dy-20+l*18,8,10,i%2?'#c9a227':'#b8902a')}}
+
+const elev={open:0,light:false,timer:0};
+let walkers=[];const view={visit:null};let cur={f:0},sel=null;
+function onFloor(e){return !view.visit&&e.f===cur.f}
+const EP={x:26,y:WALL+12};
+function spawnIn(p,tx,ty,carry){walkers.push({p,x:EP.x,y:EP.y,pts:[{x:60,y:WALL+14},{x:tx+36,y:WALL+14},{x:tx+36,y:ty},{x:tx,y:ty}],delay:.5,carry});elev.timer=2.5}
+function spawnOut(p,tx,ty,carry){walkers.push({p,x:tx,y:ty,pts:[{x:tx+36,y:ty},{x:tx+36,y:WALL+14},EP],carry});elev.timer=3.2}
+function stepWalkers(dt){for(const w of walkers){if(w.delay>0){w.delay-=dt;continue}const tg=w.pts[0];if(!tg){w.fin=true;continue}const dx=tg.x-w.x,dy=tg.y-w.y,d=Math.hypot(dx,dy),s=40*dt;if(d<=s){w.x=tg.x;w.y=tg.y;w.pts.shift()}else{w.x+=dx/d*s;w.y+=dy/d*s;w.p.face=dx>0?1:dx<0?-1:0}}walkers=walkers.filter(w=>!w.fin)}
+const prevPresent={};
+function trackPresence(){
+  if(view.visit)return;
+  S.emps.forEach(e=>{const was=prevPresent[e.id];const now_=!!e.present;if(was!==undefined&&was!==now_&&onFloor(e)){const p=slotPos(e.slot);if(now_)spawnIn(e,p.cx,p.dy-2,null);else spawnOut(e,p.cx,p.dy-2,'bag')}prevPresent[e.id]=now_});
+  const bAway=!bossPresent();if(prevPresent.boss!==undefined&&prevPresent.boss!==!bAway&&S.boss.f===cur.f){const p=slotPos(S.boss.slot);const bp=bossPerson();if(!bAway)spawnIn(bp,p.cx,p.dy-2,null);else spawnOut(bp,p.cx,p.dy-2,'bag')}prevPresent.boss=!bAway;
+}
+function bossPresent(){return bossTime(S.gm)&&!(S.agenda[0]&&['meeting','messe','netv','oplaeg','bank','lev'].includes(S.agenda[0].k))}
+let bossP=null;function bossPerson(){if(!bossP)bossP={look:S.boss.look,phase:1};bossP.look=S.boss.look;bossP.busy=S.agenda.length>0;return bossP}
+function isWalking(p){return walkers.some(w=>w.p===p)}
+
+function resize(){const w=cv.clientWidth||LW*2;cv.width=Math.round(w*devicePixelRatio);cv.height=Math.round(LH*w/LW*devicePixelRatio);cv.style.height=(LH*w/LW)+'px'}
+function srcData(){
+  if(view.visit){const V=view.visit;return{br:V.br,floors:V.floors,people:V.people,bld:V.bld,night:false,boss:V.boss,bossLook:V.bossLook}}
+  const people=[];S.emps.forEach(e=>people.push({p:e,f:e.f,slot:e.slot,role:e.role,present:e.present,name:e.name,sub:title(e),mor:e.morale,sick:e.sickUntil>today()}));
+  return{br:S.br,floors:S.floors,people,bld:S.bld,night:!staffTime(S.gm)&&!bossTime(S.gm)};
+}
+let lastT=performance.now();
+function draw(ts){
+  const t=ts/1000,dt=Math.min(.1,(ts-lastT)/1000);lastT=ts;const f=Math.floor(t*6);
+  requestAnimationFrame(draw);
+  if(!S.br&&!view.visit){g.fillStyle='#17121f';g.fillRect(0,0,LW,LH);blit([]);return}
+  stepWalkers(dt);
+  if(elev.timer>0){elev.timer-=dt;elev.open=Math.min(14,elev.open+dt*30);elev.light=true}else{elev.open=Math.max(0,elev.open-dt*30);elev.light=false}
+  const D=srcData();const F=D.floors[cur.f];const hr=view.visit?11:hourOf(S.gm);const night=hr<6.5||hr>=19;
+  drawRoom(F,D,t,hr);
+  const items=[];
+  if(F){
+    if(F.type==='kantine'){drawKantine(D,t,f)}
+    else{
+      for(let i=0;i<8;i++){const p=slotPos(i);
+        if(i>=F.slots){g.globalAlpha=.3;for(let k=0;k<52;k+=4){r(p.cx-26+k,p.dy,2,1,OUT);r(p.cx-26+k,p.dy+24,2,1,OUT)}g.globalAlpha=1;continue}
+        const isBoss=view.visit?(D.boss&&D.boss.f===cur.f&&i===0&&F.type!=='prod'):(S.boss.f===cur.f&&S.boss.slot===i);
+        if(isBoss){const bp=view.visit?{look:D.bossLook,phase:2,busy:true}:bossPerson();const here=view.visit||(bossPresent()&&!isWalking(bp));items.push({y:p.dy,fn:()=>{if(here)drawSeated(bp,p.cx,p.dy,t,f,true);else emptyChair(p.cx,p.dy,true);drawDesk(p.cx,p.dy,here?bp:null,f,true)}});continue}
+        const pe=D.people.find(x=>x.f===cur.f&&x.slot===i);
+        const here=pe&&(view.visit||pe.present)&&!isWalking(pe.p);
+        if(pe)pe.p.busy=here;
+        const type=F.type==='kombi'&&pe?(pe.role==='prod'?'prod':pe.role==='lager'?'lager':'kontor'):F.type;
+        items.push({y:p.dy,fn:()=>{
+          if(type==='prod'){if(here)drawStanding(pe.p,p.cx+12,p.dy-6,false,f,t);drawMachine(BR[D.br].machine,p.cx,p.dy,here,t,f)}
+          else if(type==='lager'){const fill=view.visit?.6:clamp(totalStock()/lagerCap(),0,1);drawShelf(p.cx,p.dy,fill);if(here)drawStanding(pe.p,p.cx+30,p.dy+20,false,f,t,f%40<20?'box':null)}
+          else if(type==='direktion'&&!pe){emptyChair(p.cx,p.dy,true);drawDesk(p.cx,p.dy,null,f,true)}
+          else{if(here)drawSeated(pe.p,p.cx,p.dy,t,f);else emptyChair(p.cx,p.dy);drawDesk(p.cx,p.dy,here?pe.p:null,f,false)}}});
+      }
+    }
+  }else drawEmpty();
+  walkers.forEach(w=>items.push({y:w.y,fn:()=>drawStanding(w.p,w.x,w.y,!w.delay,f,t,w.carry)}));
+  items.sort((a,b)=>a.y-b.y).forEach(i=>i.fn());
+  if(night&&!view.visit){g.fillStyle='rgba(8,10,40,.55)';g.fillRect(0,WALL,LW,LH-WALL);g.fillStyle='rgba(8,10,40,.35)';g.fillRect(0,0,LW,WALL)}
+  blit(D.people,F,D);
+}
+function blit(people,F,D){
+  cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(lo,0,0,cv.width,cv.height);
+  const k=cv.width/LW;cx.setTransform(k,0,0,k,0,0);if(!D)return;
+  cx.textAlign='left';cx.font='600 7px "Pixelify Sans",sans-serif';const label=(F?FT[F.type].n:'Ledig etage')+' · '+floorName(cur.f);const lw=cx.measureText(label).width+8;cx.fillStyle='rgba(26,20,32,.8)';cx.fillRect(4,LH-14,lw,10);cx.fillStyle='#fff';cx.fillText(label,8,LH-6.5);
+  if(!F){cx.textAlign='center';cx.font='600 9px "Pixelify Sans",sans-serif';cx.fillStyle='#1a1420';cx.fillText(view.visit?'Ledig etage':'Ledig etage. Indret den under fanen Kontor.',LW/2,150);return}
+  if(F.type==='kantine')return;
+  cx.textAlign='center';
+  for(let i=0;i<F.slots;i++){const p=slotPos(i);const y=p.dy+38;
+    const isBoss=!view.visit&&S.boss.f===cur.f&&S.boss.slot===i;
+    if(isBoss){tag(p.cx,y,S.boss.name+' (chef)',bossPresent()?(S.agenda[0]?S.agenda[0].label:'Ledig'):(bossTime(S.gm)?'Ude: '+(S.agenda[0]?S.agenda[0].label:''):'Fri'),'#ffcc4d',true);continue}
+    const pe=people.find(x=>x.f===cur.f&&x.slot===i);if(!pe){if(!view.visit){cx.font='500 6px "Pixelify Sans",sans-serif';cx.fillStyle='rgba(26,20,32,.55)';cx.fillText('Ledig plads',p.cx,y)}continue}
+    const st=view.visit?pe.sub:pe.sick?'Syg':pe.present?pe.sub:'Hjemme';tag(p.cx,y,pe.name,st,pe.mor==null?null:pe.mor>60?'#5fd38d':pe.mor>35?'#ffcc4d':'#ff6b6b',sel===pe.p.id);
+  }
+}
+function tag(x,y,name,sub,dot,hi){cx.font='600 6.5px "Pixelify Sans",sans-serif';const w=Math.max(50,cx.measureText(name).width+16);cx.fillStyle=hi?'#ffcc4d':'rgba(26,20,32,.85)';cx.fillRect(x-w/2,y-7,w,15);cx.fillStyle=hi?'#1a1420':'#fff';cx.fillText(name,x+(dot?3:0),y);if(dot){cx.fillStyle=dot;cx.fillRect(x-w/2+3,y-4.5,4,4)}cx.font='500 5px "Pixelify Sans",sans-serif';cx.fillStyle=hi?'#3a2400':'#b9aed2';cx.fillText(sub.slice(0,26),x,y+6)}
+function drawRoom(F,D,t,hr){
+  const fl=F?{kombi:['#cfc3a8','#c4b89c'],kontor:['#a9cbd9','#93b8ca'],prod:['#b8b8b8','#adadad'],lager:['#c9c3b8','#bbb4a8'],kantine:['#e9e3d6','#ddd5c4'],direktion:['#7a3b3b','#6e3434']}[F.type]:['#8a8492','#7f7988'];
+  for(let y=WALL;y<LH;y+=16)for(let x=0;x<LW;x+=16){r(x,y,16,16,((x+y)/16)%2?fl[0]:fl[1]);r(x,y,16,1,'rgba(0,0,0,.06)');r(x,y,1,16,'rgba(0,0,0,.06)')}
+  const wall=F&&F.type==='direktion'?'#4a2b2b':D.bld===0?'#b8ad9a':'#efe8dc';
+  r(0,0,LW,WALL,wall);r(0,0,LW,6,'#5a5272');r(0,WALL-6,LW,4,'#c8baa2');r(0,WALL-2,LW,2,'#8f8270');
+  ob(8,8,34,44,'#9aa0ad');const o=elev.open;r(10,10,15-o,40,'#c7ccd6');r(25+o,10,15-o,40,'#c7ccd6');if(o>0)r(25-o,10,o*2,40,'#2a2433');r(24,10,2,40,OUT);ob(44,22,6,10,'#3a3a44');r(46,24,2,2,elev.light?'#ffcc4d':'#666');
+  // window
+  const wx=150,ww=70;const night=hr<6.5||hr>=19,dusk=(hr>=17&&hr<19)||(hr>=6.5&&hr<8);const level=D.bld*2+cur.f;
+  ob(wx,10,ww,30,'#8fd3ff');g.save();g.beginPath();g.rect(wx+1,11,ww-2,28);g.clip();
+  r(wx+1,11,ww-2,28,night?'#0e1236':dusk?'#e89a6a':'#8fd3ff');
+  if(night){for(let i=0;i<12;i++)r(wx+4+(i*23)%64,13+(i*7)%14,1,1,'#fff')}else{const cl=((t*4)%(ww+30))-20;r(wx+cl,18,14,4,'#fff');r(wx+cl+3,15,8,3,'#fff')}
+  for(let i=0;i<8;i++){const hh=10+((i*37)%14);const y=40-hh+Math.min(18,level*2);r(wx+2+i*9,y,7,hh,night?'#232845':'#6b7a99');if(night&&i%2)r(wx+4+i*9,y+3,2,2,'#ffcc4d')}
+  g.restore();r(wx+ww/2-1,10,2,30,OUT);r(wx,25,ww,2,OUT);r(wx-2,40,ww+4,3,'#fff');
+  // clock on wall
+  ob(236,14,16,16,'#fff');const a=(hr%12)/12*6.283-1.57,b=((hr*60)%60)/60*6.283-1.57;r(244+Math.cos(a)*3,22+Math.sin(a)*3,1,1,OUT);for(let k=0;k<6;k++)r(244+Math.cos(b)*k,22+Math.sin(b)*k,1,1,OUT);
+  // decor
+  if(F&&(F.type==='kontor'||F.type==='kombi')){ob(262,12,50,28,'#fdfdfb');const pts=[[4,22],[12,16],[20,19],[28,10],[36,13],[46,5]];for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];for(let s=0;s<=8;s++)r(262+x1+(x2-x1)*s/8,12+y1+(y2-y1)*s/8,1,1,'#d8342c')}ob(320,12,40,28,'#7d8a99');for(let i=0;i<8;i++)r(324+i*4,16+(i%3),3,9-(i%3),['#e05252','#f2c14e','#4f9de0','#5fc27e'][i%4])}
+  if(F&&F.type==='prod'){ob(262,10,100,32,'#5a6475');r(266,16,92,3,'#ffcc4d');r(266,24,92,2,'#3a3a44');for(let i=0;i<6;i++)ob(270+i*15,28,10,8,'#c9a227')}
+  if(F&&F.type==='direktion'){ob(262,10,46,32,'#c9a227');r(265,13,40,26,'#3b5b3b');r(272,26,26,10,'#6b8f5b');r(280,18,8,8,'#ffcc4d');ob(330,20,24,20,'#5a3a1a');for(let i=0;i<3;i++)ob(333+i*7,12,6,8,'#ffcc4d')}
+  if(F&&F.type==='kantine'){ob(262,12,60,26,'#2a2a2a');r(266,16,40,2,'#ffcc4d');r(266,22,30,1,'#ddd');r(266,26,34,1,'#ddd')}
+  ob(LW-40,30,14,24,'#f4f4f4');ob(LW-38,16,10,15,'#4f8fe8');r(LW-36,18,2,10,'#8ec0ff');plant(LW-14,40);plant(LW-14,LH-24);
+  if(D.bld===0){r(0,WALL+2,LW,2,'rgba(0,0,0,.15)');for(let i=0;i<5;i++)r(60+i*80,6,30,1,'#8a7a6a')} // kælderrør
+}
+function drawKantine(D,t,f){
+  ob(70,WALL+6,180,18,'#d9cdb8');r(71,WALL+7,178,3,'#efe6d6');ob(90,WALL+2,14,10,'#5a4636');ob(130,WALL+4,20,8,'#3a3a44');
+  const hr=view.visit?12:hourOf(S.gm);const lunch=hr>=11.5&&hr<12.5;
+  const tables=[[110,130],[220,130],[330,130],[110,195],[220,195],[330,195]];
+  const eaters=lunch?D.people.filter(x=>x.present).slice(0,12):[];
+  tables.forEach(([x,y],i)=>{ob(x-24,y-8,48,16,'#b5835a');r(x-22,y-6,44,3,'#c99a6a');ob(x-30,y+6,8,8,'#e07a5f');ob(x+22,y+6,8,8,'#e07a5f');
+    const a=eaters[i*2],b=eaters[i*2+1];if(a)drawStanding(a.p,x-26,y+14,false,f,t);if(b)drawStanding(b.p,x+26,y+14,false,f,t);r(x-4,y-6,6,4,'#fff')});
+}
+function drawEmpty(){for(let i=0;i<6;i++){const x=80+i*55,y=150+((i*31)%40);ob(x,y,30,12,'#c9a227');r(x+2,y+3,26,2,OUT)}ob(180,90,80,26,'#ffcc4d');r(184,96,72,2,OUT);r(184,104,72,2,OUT)}
+cv.addEventListener('click',ev=>{
+  if(view.visit||!S.br)return;const rc=cv.getBoundingClientRect();const x=(ev.clientX-rc.left)/rc.width*LW,y=(ev.clientY-rc.top)/rc.height*LH;
+  const F=S.floors[cur.f];if(!F){tab='kontor';render(true);return}
+  for(let i=0;i<F.slots;i++){const p=slotPos(i);if(x>p.cx-30&&x<p.cx+30&&y>p.dy-40&&y<p.dy+46){if(S.boss.f===cur.f&&S.boss.slot===i){tab='chef';render(true);return}const e=S.emps.find(q=>q.f===cur.f&&q.slot===i);if(e){sel=e.id;tab='personale';sfx(700,.04)}else tab='personale';render(true);return}}
+});
+
+// =====================================================================
+// UI
+// =====================================================================
+const TABS=[['overblik','Overblik'],['chef','Chef'],['salg','Salg'],['prod','Produktion'],['personale','Personale'],['kontor','Kontor'],['okonomi','Økonomi'],['ekstra','Ekstra'],['rank','Rangliste'],['mere','Mere']];
+let tab='overblik',pbHtml='',pressing=false,resetArm=false;
+try{const t=localStorage.getItem(KEY+'.tab');if(t)tab=t}catch(e){}
+const ib=(label,act,arg,dis,cls,sub)=>`<button class="pxbtn sm ${cls||''}" data-act="${act}" data-arg="${esc(arg??'')}" ${dis?'disabled':''}>${label}${sub?`<small>${sub}</small>`:''}</button>`;
+const canPay=c=>S.cash-c>=-credit();
+function agendaHtml(){if(!S.agenda.length)return '<p class="lead">Din kalender er tom.</p>';return `<div class="list">${S.agenda.map((a,i)=>`<div class="it ${i===0?'sel':''}"><div class="nm">${esc(a.label)} <small>${hoursTxt(a.left)} tilbage</small></div><div class="ds">${i===0?(bossTime(S.gm)?'I gang':'Venter til arbejdstid'):'Venter'} · ca. ${Math.round(realOf(a.left))} rigtige min.<div class="bar"><i style="width:${(1-a.left/a.h)*100}%"></i></div></div><div class="ac">${a.k!=='meeting'&&a.k!=='bank'?ib('Fjern','cancelAg',i):''}</div></div>`).join('')}</div>`}
+const VIEW={
+  overblik(){
+    const B=BRx();const last=S.reports[S.reports.length-1];const lowRaw=S.raw<B.prod[0].raw*100;
+    const alerts=[];if(S.cash<0)alerts.push(`Du bruger af kassekreditten (${kr(S.cash)} af ${kr(-credit())}).`);if(lowRaw)alerts.push(`Næsten ingen ${B.raw.toLowerCase()} tilbage. Bestil under Produktion.`);if(totalStock()>=lagerCap()*.95)alerts.push('Lageret er fuldt. Produktionen står stille.');if(S.orders.length>30)alerts.push(`${S.orders.length} webshop-ordrer venter på at blive sendt. Du mangler varer eller lagerfolk.`);
+    return `<h2>${esc(S.company)}</h2><p class="lead">${FORMS[S.form].n} · ${B.n} · ${BLD[S.bld].n}</p>
+      ${alerts.map(a=>`<div class="note warn">${a}</div>`).join('')}
+      <div class="kv"><span>I banken</span><b class="${S.cash<0?'neg':''}">${kr(S.cash)}</b><span>Tilgodehavender (fakturaer)</span><b>${kr(recv())}</b><span>Lån</span><b>${kr(debt())}</b><span>Omdømme</span><b>${Math.round(S.rep)} / 100</b><span>Medarbejdere</span><b>${S.emps.length} (${S.emps.filter(e=>e.present).length} på arbejde)</b><span>Kontrakter</span><b>${S.contracts.length} · ${num(S.contracts.reduce((a,c)=>a+c.vol,0))} stk/uge</b><span>Lager</span><b>${num(totalStock())} / ${num(lagerCap())} stk</b><span>Produceret i dag</span><b>${num(S.producedToday)} stk</b><span>Webshop i dag</span><b>${num(S.webToday)} stk sendt · ${S.orders.length} venter</b><span>Denne måned</span><b>${kr(S.mon.rev)} omsætning</b>${last?`<span>Sidste måned (${MONTHS[last.m]})</span><b class="${last.net<0?'neg':''}">${kr(last.net)} resultat</b>`:''}</div>
+      <h4>Din kalender</h4>${agendaHtml()}
+      <h4>Indbakke</h4><div class="list">${S.inbox.slice(0,12).map(m=>`<div class="it"><div class="nm" style="font-weight:500;font-family:var(--f-txt);font-size:13px">${esc(m.txt)}</div><div class="ds">${clockStr(m.gm)}</div><div class="ac">${m.acts.map(a=>ib(esc(a[0]),a[1],a[2]+'#'+m.id)).join('')}</div></div>`).join('')||'<p class="lead">Ingen beskeder.</p>'}</div>`;
+  },
+  chef(){
+    const sk=S.boss.sk,B=BRx();const lvl=v=>`<b>${v.toFixed(1).replace('.',',')}</b> / 10`;
+    const acts=['prod','ring','netv','messe','bogf'].map(k=>{const a=BA[k];return `<div class="it"><div class="nm">${a.n} <small>${hoursTxt(a.h)}${a.cost?' · '+kr(a.cost):''}</small></div><div class="ds">${a.d}${k==='bogf'?` Denne måned: ${S.mon.bookH} t.${hasRole('bogh')?' Din bogholder klarer det.':''}`:''}</div><div class="ac">${ib('Sæt i kalender','do',k,a.cost&&!canPay(a.cost))}</div></div>`}).join('');
+    return `<h2>${esc(S.boss.name)}, direktør</h2><p class="lead">Du er chefen. Dine handlinger tager tid i spillet (1 spiltime = 7,5 rigtige minutter). Du arbejder hverdage 8–${S.late?20:17}${S.weekend?' og weekender 10–16':''}.</p>
+      <div class="kv"><span>Salg og forhandling</span><span>${lvl(sk.salg)}</span><span>Ledelse</span><span>${lvl(sk.led)}</span><span>Produktion</span><span>${lvl(sk.prod)}</span></div>
+      <p class="lead">Dine evner stiger, når du bruger dem. Bedre salgsevner giver bedre priser.</p>
+      <div class="row">${ib(S.late?'Arbejder sent: til':'Arbejd sent: fra','late')}${ib(S.weekend?'Weekendarbejde: til':'Weekendarbejde: fra','weekend')}</div>
+      <h4>Din kalender</h4>${agendaHtml()}
+      <h4>Hvad vil du lave?</h4><div class="list">${acts}</div>
+      <p class="lead">Møder med forhandlere starter du under Salg. Jobsamtaler under Personale. Rabat hos leverandører under Produktion.</p>`;
+  },
+  salg(){
+    const B=BRx();
+    const con=S.contracts.map(c=>`<div class="it ok"><div class="nm">${esc(B.deal[c.d].n)} <small>${esc(B.prod[c.p].n)}</small></div><div class="ds">${num(c.vol)} stk/uge à ${kr(c.price)} · ${c.weeks} af ${c.total} uger tilbage · betaling ${payDays(B.deal[c.d])} dage · tilfredshed ${Math.round(S.dealers[c.d].rel)}</div><div class="ac"></div></div>`).join('');
+    const dl=B.deal.map((d,i)=>{const x=S.dealers[i];const st=x.st;const known=st!=='ukendt';const locked=S.rep<d.rep;
+      const stt={ukendt:'Ukendt',lead:'Vil gerne mødes',kunde:'Kunde',afvist:'Vil ikke mødes lige nu'}[st];
+      return `<div class="it ${st==='kunde'?'ok':''}"><div class="nm">${esc(d.n)} <small>${esc(d.t)}</small></div><div class="ds">${stt}${known?` · ${num(d.v[0])}–${num(d.v[1])} stk/uge · kvalitet min. ${'★'.repeat(d.q)} · betaler efter ${payDays(d)} dage`:''}${locked?` · kræver omdømme ${d.rep}`:''}</div><div class="ac">${(st==='lead'||st==='kunde')?ib(st==='kunde'?'Genforhandl':'Hold møde','meet',i,locked,'green','1 time'):''}</div></div>`}).join('');
+    const web=B.prod.map((p,i)=>`<div class="it"><div class="nm">${esc(p.n)} <small>vejl. ${kr(p.retail)}</small></div><div class="ds">Din pris: <b>${kr(S.retail[i])}</b> inkl. moms · ca. ${(webDemand(i)*24).toFixed(1).replace('.',',')} ordrer/døgn lige nu</div><div class="ac">${ib('−5 %','retail',i+'|-')}${ib('+5 %','retail',i+'|+')}</div></div>`).join('');
+    return `<h2>Salg</h2>
+      <h4>Kontrakter med forhandlere (${S.contracts.length})</h4><div class="list">${con||'<p class="lead">Ingen aftaler endnu. Ring rundt (fanen Chef), og hold møder med dem, der vil mødes.</p>'}</div>
+      <p class="lead">Der leveres hver hverdag morgen (en femtedel af ugens mængde). Fakturaerne betales efter forhandlerens betalingsfrist. Leverer du for lidt, bliver de utilfredse.</p>
+      <h4>Forhandlere</h4><div class="list">${dl}</div>
+      <div class="row">${ib(S.autoSales?'Sælgerne må lave aftaler: til':'Sælgerne må lave aftaler: fra','autoSales',null,!hasRole('salg'))}</div>
+      <h4>Egen webshop</h4><div class="list">${web}</div>
+      <div class="kv"><span>Marketingbudget</span><b>${kr(S.mktBudget)}/md</b></div><div class="row">${[0,5000,15000,40000,100000,300000].map(v=>ib(v?kr(v):'Intet','mkt',v,false,S.mktBudget===v?'gold':'')).join('')}</div>`;
+  },
+  prod(){
+    const B=BRx();const inc=(S.deliveries||[]);
+    const stock=B.prod.map((p,i)=>`<div class="it"><div class="nm">${esc(p.n)} <small>${'★'.repeat(Math.max(1,Math.round(prodQ(i))))}</small></div><div class="ds">På lager: <b>${num(S.stock[i])}</b> stk · produktionsmål: <b>${num(S.target[i])}</b> stk · kræver ${p.raw} ${B.unit} og ${hoursTxt(p.lab)} arbejde pr. stk</div><div class="ac">${ib('−','target',i+'|-')}${ib('+','target',i+'|+')}</div></div>`).join('');
+    const workers=S.emps.filter(e=>e.role==='prod');const pw=workers.filter(e=>e.present).reduce((a,e)=>a+power(e),0);
+    const sup=B.sup.map((s,i)=>{const d=S.supDisc[i]&&S.supDisc[i].until>today()?Math.round(S.supDisc[i].pct*100):0;return `<div class="it ${S.mainSup===i?'sel':''}"><div class="nm">${esc(s.n)} <small>${'★'.repeat(s.q)}</small></div><div class="ds">${kr(supPrice(i))} pr. ${B.unit}${d?` (−${d} %)`:''} · levering ca. ${hoursTxt(leadMin(i)/60)} · ${Math.round(s.rel*100)} % til tiden</div><div class="ac">${[100,500,2000].map(q=>ib(`${num(q)} ${B.unit}`,'order',i+'|'+q,!canPay(supPrice(i)*q),'',kr(supPrice(i)*q))).join('')}${ib('Forhandl rabat','do',`lev|${i}`,false,'','30 min')}${S.mainSup!==i?ib('Fast leverandør','mainSup',i):''}</div></div>`}).join('');
+    return `<h2>Produktion</h2><div class="kv"><span>${esc(B.raw)} på lager</span><b>${num(S.raw)} ${B.unit} (${'★'.repeat(Math.max(1,Math.round(S.rawQ)))})</b><span>På vej</span><b>${inc.length?inc.map(o=>`${num(o.qty)} ${B.unit} om ${untilTxt(o.at!=null?o.at:o.day*1440)}`).join(', '):'intet'}</b><span>Produktionsfolk</span><b>${workers.length} (${workers.filter(e=>e.present).length} på arbejde)</b><span>Kapacitet nu</span><b>${pw.toFixed(1).replace('.',',')} arbejdstimer/time</b><span>Lager</span><b>${num(totalStock())} / ${num(lagerCap())} stk</b><span>Afsendelse</span><b>${num(S.shippedToday)} / ${num(shipCap())} stk i dag · ${num(weeklyCap())} stk/uge til forhandlere</b></div>
+      <p class="lead">Medarbejderne producerer det, der mangler op til produktionsmålet. Varernes kvalitet afhænger af råvarerne og hvor erfarne folkene er.</p>
+      <div class="row">${ib(S.overtime?'Overarbejde til 18: til':'Overarbejde til 18: fra','overtime')}</div>
+      <h4>Varer</h4><div class="list">${stock}</div>
+      <h4>Leverandører</h4><div class="list">${sup}</div>
+      ${hasRole('indk')?`<div class="note">Indkøberen bestiller ${num(S.reorderQty)} ${B.unit} hos din faste leverandør, når lageret kommer under ${num(S.reorder)} ${B.unit}. ${ib(S.autoBuy?'Automatisk: til':'Automatisk: fra','autoBuy')} ${ib('Grænse −','reorder','-')} ${ib('Grænse +','reorder','+')}</div>`:'<p class="lead">Ansæt en indkøber, så bliver råvarer bestilt automatisk.</p>'}`;
+  },
+  personale(){
+    const B=BRx();let h='';const e=sel&&S.emps.find(x=>x.id===sel);
+    if(e){const ms=marketSal(e.role,e.yrs+empDays(e)/250);h+=`<div class="it sel"><div class="nm">${esc(e.full||e.name)} <span class="stars">${e.known?'★'.repeat(e.stars):'?'}</span> <small>${ROLE[e.role].n()}</small></div><div class="ds">${title(e)} · ansat i ${empDays(e)} dage · ${e.yrs} års erfaring før</div><div class="ac">${ib('Luk','unsel')}</div></div>
+      <div class="kv"><span>Produktivitet</span><b>${Math.round(power(e)*100)} %</b><span>Erfaring i jobbet</span><b>${Math.round(expF(e)*100)} % (vokser med tiden)</b><span>Trivsel</span><b>${Math.round(e.morale)} / 100</b><span>Løn</span><b>${kr(e.sal)}/md (markedsløn ca. ${kr(ms)})</b><span>Status</span><b>${e.notice?'Har sagt op':e.sickUntil>today()?'Syg':e.present?'På arbejde':'Hjemme'}</b></div>
+      <div class="bar"><i style="width:${Math.min(100,(expF(e)-.55)/.75*100)}%"></i></div>
+      <div class="row">${ib('Medarbejdersamtale','do',`samtale|${e.id}`,false,'','15 min af din tid')}${ib('Lønforhøjelse 5 %','raise',e.id+'|5#')}${ib('Afskedig','fire',e.id,false,'red',kr(e.sal)+' i opsigelse')}</div><hr style="border:0;border-top:2px solid var(--line);width:100%">`}
+    const byRole=RK.map(rk=>{const list=S.emps.filter(x=>x.role===rk);if(!list.length)return '';return `<h4>${ROLE[rk].n()} (${list.length})</h4><div class="list">${list.map(x=>`<div class="it ${sel===x.id?'sel':''}"><div class="nm">${esc(x.name)} <small>${title(x)} · ${empDays(x)} dage</small></div><div class="ds">Trivsel ${Math.round(x.morale)} · ${x.notice?'Har sagt op':x.sickUntil>today()?'Syg':x.present?'På arbejde':'Hjemme'} · ${kr(x.sal)}/md</div><div class="ac">${ib('Vælg','selEmp',x.id)}</div></div>`).join('')}</div>`}).join('');
+    const apps=S.apps.map(a=>{const slot=freeSlotFor(a.role);const inCal=S.agenda.some(x=>x.arg===a.id);return `<div class="it"><div class="nm">${esc(a.name)}, ${a.age} år <span class="stars">${a.known?'★'.repeat(a.stars):''}</span> <small>${ROLE[a.role].n()}</small></div><div class="ds">${a.yrs} års erfaring · ønsker ${kr(a.want)}/md${a.known?' · '+esc(a.note):' · ikke til samtale endnu'}${!slot?' · ingen ledig plads':''} · trækker sig om ${untilTxt((a.gm!=null?a.gm:a.day*1440)+3*1440)}</div><div class="ac">${a.known?'':ib(inCal?'I kalenderen':'Jobsamtale','do',`interview|${a.id}`,inCal,'','15 min')}${ib('Giv tilbud','offer',a.id,!slot,'green')}</div></div>`}).join('');
+    const posts=RK.map(rk=>{const p=S.postings.find(x=>x.role===rk);return `<div class="it"><div class="nm">${ROLE[rk].n()} <small>ca. ${kr(ROLE[rk].sal())}/md</small></div><div class="ds">${ROLE[rk].d}${freeSlotFor(rk)?'':' Kræver en ledig plads på en '+ROLE[rk].fl.map(x=>FT[x].n.toLowerCase()).join(' eller ')+'.'}</div><div class="ac">${p?'<span class="lead">Opslag aktivt</span>':ib('Slå stilling op','post',rk,!canPay(3500),'',kr(3500))}</div></div>`}).join('');
+    return h+`<h2>Personale</h2><div class="kv"><span>Medarbejdere</span><b>${S.emps.length}</b><span>Lønsum</span><b>${kr(totalSal())}/md</b><span>Gennemsnitlig trivsel</span><b>${S.emps.length?Math.round(S.emps.reduce((a,x)=>a+x.morale,0)/S.emps.length):'-'}</b></div>
+      <p class="lead">Jo længere folk har været ansat, jo dygtigere bliver de: Ny → Øvet (10 dage) → Erfaren (40) → Ekspert (120) → Veteran (300). Hold trivslen oppe med fair løn, kantine og samtaler, ellers siger de op.</p>
+      ${byRole||'<p class="lead">Du har ingen ansatte endnu. Du klarer alt selv.</p>'}
+      <h4>Ansøgere (${S.apps.length})</h4><div class="list">${apps||'<p class="lead">Ingen ansøgere. Slå en stilling op herunder.</p>'}</div>
+      <h4>Slå en stilling op</h4><div class="list">${posts}</div>`;
+  },
+  kontor(){
+    const B=BLD[S.bld];
+    const fl=S.floors.map((F,f)=>{if(!F){const opts=Object.keys(FT).filter(k=>k!=='kombi').map(k=>ib(FT[k].n,'buildFloor',f+'|'+k,!canPay(floorCost(k)),'',kr(floorCost(k)))).join('');return `<div class="it warn"><div class="nm">${floorName(f)} <small>ledig</small></div><div class="ds">Vælg hvad etagen skal bruges til.</div><div class="ac">${opts}</div></div>`}
+      const used=[...Array(F.slots).keys()].filter(s=>slotOwner(f,s)).length;
+      return `<div class="it"><div class="nm">${floorName(f)}: ${FT[F.type].n} <small>${F.type==='kantine'?'':used+'/'+F.slots+' pladser'}</small></div><div class="ds">${FT[F.type].d}${F.eq?` · udstyr niveau ${F.eq} (+${F.eq*10} %)`:''}</div><div class="ac">${F.type!=='kantine'&&F.slots<8?ib('+2 pladser','slots',f,!canPay(Math.round((floorCost(F.type)||20000)*.5)),'',kr(Math.round((floorCost(F.type)||20000)*.5))):''}${F.type!=='kantine'&&F.type!=='direktion'&&F.eq<3?ib('Bedre udstyr','eq',f,!canPay(Math.round((floorCost(F.type)||20000)*(F.eq+1))),'',kr(Math.round((floorCost(F.type)||20000)*(F.eq+1)))):''}</div></div>`}).join('');
+    const nb=BLD.map((x,i)=>i<=S.bld?'':`<div class="it"><div class="nm">${x.n} <small>${x.floors} etager</small></div><div class="ds">Husleje ${kr(x.rent)}/md${S.form<x.form?` · kræver ${FORMS[x.form].n}`:''}</div><div class="ac">${ib('Flyt hertil','move',i,S.form<x.form||!canPay(x.rent*2),'',kr(x.rent*2)+' i flytning')}</div></div>`).join('');
+    return `<h2>${B.n}</h2><div class="kv"><span>Husleje</span><b>${kr(B.rent)}/md</b><span>Etager</span><b>${B.floors}</b><span>Lagerplads</span><b>${num(lagerCap())} stk</b></div><h4>Etager</h4><div class="list">${fl}</div><h4>Større lokaler</h4><div class="list">${nb||'<p class="lead">Du har det største.</p>'}</div>`;
+  },
+  okonomi(){
+    const last=S.reports[S.reports.length-1];const M=S.mon;
+    const rep=x=>`<div class="kv"><span>Salg til forhandlere</span><b>${kr(x.revD)}</b><span>Webshop (ekskl. moms)</span><b>${kr(x.revW)}</b><span>Ekstraopgaver</span><b>${kr(x.revX||0)}</b><span class="tot">Omsætning</span><b class="tot">${kr(x.rev)}</b><span>Råvarer</span><b>−${kr(x.cogs)}</b><span>Løn</span><b>−${kr(x.wages)}</b><span>Husleje</span><b>−${kr(x.rent)}</b><span>Marketing</span><b>−${kr(x.mkt)}</b><span>Fragt</span><b>−${kr(x.ship)}</b><span>Indretning og flytning</span><b>−${kr(x.setup)}</b><span>Andet (el, forsikring, revisor, jobopslag)</span><b>−${kr(x.other)}</b><span>Renter</span><b>−${kr(x.interest)}</b>${x.pre!=null?`<span class="tot">Resultat før skat</span><b class="tot ${x.pre<0?'neg':''}">${kr(x.pre)}</b><span>Skat</span><b>−${kr(x.tax)}</b><span class="tot">Årets… månedens resultat</span><b class="tot ${x.net<0?'neg':''}">${kr(x.net)}</b>`:''}</div>`;
+    const hist=S.reports.slice(-12);const mx=Math.max(1,...hist.map(x=>Math.abs(x.net)),...hist.map(x=>x.rev));
+    const chart=hist.length?`<div class="chart">${hist.map(x=>`<div title="${MONTHS[x.m]}: ${kr(x.rev)} / ${kr(x.net)}"><i style="height:${x.rev/mx*70}%;background:var(--blue)"></i><i class="${x.net<0?'n':''}" style="height:${Math.abs(x.net)/mx*70}%"></i><span>${MONTHS[x.m].slice(0,3)}</span></div>`).join('')}</div><p class="lead">Blå = omsætning, grøn = overskud, rød = underskud.</p>`:'';
+    const lm=loanMax();const nf=S.form+1;
+    return `<h2>Økonomi</h2><div class="kv"><span>Bank</span><b class="${S.cash<0?'neg':''}">${kr(S.cash)}</b><span>Kassekredit</span><b>${kr(credit())}</b><span>Lån i alt</span><b>${kr(debt())}</b><span>Fremført underskud</span><b>${kr(S.lossCarry)}</b><span>Firmaværdi (anslået)</span><b>${kr(value())}</b></div>
+      <h4>Denne måned indtil nu</h4>${rep(M)}
+      ${last?`<h4>${MONTHS[last.m]} ${last.y}</h4>${rep(last)}`:'<p class="lead">Første månedsregnskab kommer den 1. i næste måned.</p>'}
+      ${chart}
+      <h4>Lån</h4><div class="list">${S.loans.map(l=>`<div class="it"><div class="nm">Banklån <small>${(l.rate*100).toFixed(1).replace('.',',')} %</small></div><div class="ds">Restgæld ${kr(l.left)} · afdrag ${kr(l.amt/l.months)}/md</div><div class="ac"></div></div>`).join('')}</div>
+      <div class="row">${lm>=50000?[.25,.5,1].map(k=>Math.round(lm*k/10000)*10000).filter(v=>v>=50000).map(v=>ib(`Lån ${kr(v)}`,'loan',v,false,'','3 år')).join(''):'<span class="lead">Banken vil ikke låne dig mere lige nu.</span>'}</div>
+      <h4>Virksomhedsform</h4><div class="it"><div class="nm">${FORMS[S.form].n}</div><div class="ds">${nf<=2?`Næste: ${FORMS[nf].n}. Kræver ${kr(FORMS[nf].cap)} i selskabskapital på kontoen. Giver kassekredit ${kr(FORMS[nf].credit)}, lavere rente og større lejemål. Selskabsskat er 22 % (enkeltmand ca. 37 %).`:S.ipo?'Børsnoteret.':`Børsnotering kræver firmaværdi over 200 mio. og mindst 40 ansatte.`}</div><div class="ac">${nf<=2?ib(`Bliv ${FORMS[nf].n}`,'form',null,S.cash<FORMS[nf].cap,'gold'):S.ipo?'':ib('Børsnotér','ipo',null,value()<2e8||S.emps.length<40,'gold')}</div></div>
+      <h4>Investér overskud i aktier</h4><div class="list">${STOCKS.map(s=>{const m=S.market[s.k],h=S.hold[s.k]||0,ch=(m.p/m.hist[0]-1)*100;return `<div class="it"><div class="nm">${s.n} <small>${m.p.toFixed(1).replace('.',',')} kr</small></div><div class="ds"><span class="${ch>=0?'up':'down'}">${ch>=0?'+':''}${ch.toFixed(1).replace('.',',')} %</span>${h?` · ejer ${num(h)} stk (${kr(h*m.p)})`:''}</div><div class="ac">${ib('Køb for 10 %','buyS',s.k,S.cash<1000)}${h?ib('Sælg','sellS',s.k):''}</div></div>`}).join('')}</div><p class="lead">Opdigtede firmaer og spillepenge.</p>`;
+  },
+  ekstra(){
+    ensureExtra();const B=BRx();const tm=new Date();tm.setHours(24,0,0,0);
+    return `<h2>Dagens ekstraopgaver</h2><p class="lead">Små ekstra opgaver for lidt ekstra penge. Nye opgaver hver dag (rigtig tid) om ${Math.ceil((tm-new Date())/3600000)} timer.</p><div class="list">${S.extra.list.map(x=>`<div class="it ${x.done?'ok':''}"><div class="nm">${esc(x.txt)}</div><div class="ds">${x.k==='order'?`Du har ${num(S.stock[x.p])} på lager`:'Kommer i din kalender'} · betaler ${kr(x.pay)}</div><div class="ac">${x.done?'<span class="up">Klaret</span>':x.queued?'<span class="lead">I kalenderen</span>':ib(x.k==='order'?'Lever':'Sig ja','extra',x.id,x.k==='order'&&S.stock[x.p]<x.qty,'gold')}</div></div>`).join('')}</div>`;
+  },
+  rank(){
+    const rows=lb.slice().sort((a,b)=>(+b.value||0)-(+a.value||0)).map((p,i)=>`<tr class="${p.id===cloud.uid?'me':''}"><td>${i+1}</td><td>${esc(String(p.company||'?').slice(0,28))}<br><small class="lead">${esc(String(p.boss||'').slice(0,20))} · ${esc(String(p.brn||''))}</small></td><td>${kr(+p.value||0)}</td><td>${+p.emps||0}</td><td>${p.id!==cloud.uid&&p.office?ib('Besøg','visit',p.id):''}</td></tr>`).join('');
+    let note='';if(cloud.status==='none')note='<div class="note">Ranglisten kræver, at du er logget ind på claude.ai. Du kan stadig spille, og alt gemmes i denne browser.</div>';else if(cloud.lbWritable===false)note='<div class="note warn">Du kan se ranglisten, men dit firma kan ikke komme på den. Bed ejeren af spillet om redigeringsadgang.</div>';
+    return `<h2>Rangliste</h2>${note}${rows?`<div class="tw"><table class="lb"><thead><tr><th>#</th><th>Firma</th><th>Værdi</th><th>Ansatte</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:(cloud.status==='none'?'':'<div class="note">Ingen på listen endnu.</div>')}<p class="lead">Firmaværdi = bank minus gæld, lager, tilgodehavender, aktier og 6 gange det årlige overskud.</p>`;
+  },
+  mere(){
+    return `<h2>Milepæle</h2><div class="kv"><span>Fremgang</span><b>${Math.round(progress())} %</b></div><div class="list">${MILES.map(k=>`<div class="it ${S.milestones[k]?'ok':''}"><div class="nm">${{kontrakt:'Første forhandleraftale',ansat:'Første medarbejder',aps:'Bliv ApS',ti:'10 medarbejdere',mio:'1 mio. i omsætning på en måned',as:'Bliv A/S',halvt:'50 medarbejdere',hq:'Koncernhovedkvarteret',tyve:'20 mio. i omsætning på en måned',ipo:'Børsnotering'}[k]}</div><div class="ds">${S.milestones[k]?'Nået '+clockStr(S.milestones[k]).split(' · ')[0]:'Ikke nået'}</div><div class="ac"></div></div>`).join('')}</div>
+      <h4>Statistik</h4><div class="kv"><span>Produceret</span><b>${num(S.stats.units)} stk</b><span>Webshop</span><b>${num(S.stats.web)} stk</b><span>Forhandlermøder</span><b>${S.stats.meetings}</b><span>Aftaler</span><b>${S.stats.deals}</b><span>Ansættelser</span><b>${S.stats.hires}</b></div>
+      <h4>Indstillinger</h4><div class="row">${ib('Lyd: '+(S.sound?'til':'fra'),'sound')}</div>
+      <h4>Gemning</h4><p class="lead">Spillet gemmer automatisk, og tiden går videre, mens du er væk (op til 14 dage).</p><div class="row">${ib('Vis gemningskode','export')}${ib('Indlæs kode','import')}</div><textarea id="saveTxt" aria-label="Gemningskode"></textarea>
+      ${ib(resetArm?'Tryk igen for at slette alt':'Start et nyt firma','reset',null,false,'red')}`;
+  },
+};
+function renderElev(){
+  const floors=view.visit?view.visit.floors:S.floors;const bn=view.visit?BLD[view.visit.bld||0].n:BLD[S.bld].n;$('bName').textContent=bn;
+  $('floors').innerHTML=floors.map((F,i)=>({F,i})).reverse().map(({F,i})=>`<button class="fl ${F?'':'empty'}" data-act="floor" data-arg="${i}" aria-pressed="${cur.f===i}"><b>${i===0?'St':i}</b><span>${F?FT[F.type].n:'Ledig'}</span><i style="background:${F?FT[F.type].col:'transparent'}"></i></button>`).join('');
+}
+function renderTabs(){$('tabs').innerHTML=TABS.map(([k,v])=>`<button class="tab" role="tab" data-act="tab" data-arg="${k}" aria-selected="${tab===k}">${v}${k==='overblik'&&S.inbox.some(m=>m.acts.length)?'<span class="dot"></span>':''}${k==='ekstra'&&S.extra&&S.extra.list.some(x=>!x.done&&!x.queued)?'<span class="dot"></span>':''}</button>`).join('')}
+function render(force){
+  if(!S.br){if(!$('modal').innerHTML)openModal('setup');return}
+  if(!force&&pressing)return;
+  renderElev();renderTabs();
+  if(view.visit){const h=`<h2>${esc(view.visit.company)}</h2><p class="lead">Du besøger ${esc(view.visit.company)}. Skift etage i elevatoren.</p><div class="kv"><span>Firmaværdi</span><b>${kr(view.visit.value||0)}</b><span>Medarbejdere</span><b>${view.visit.people.length}</b></div>${ib('Tilbage til mit firma','leaveVisit')}`;if(h!==pbHtml){$('pb').innerHTML=h;pbHtml=h}return}
+  const h=VIEW[tab]();
+  if(force||h!==pbHtml){const ae=document.activeElement;if(!force&&ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&$('pb').contains(ae))return;const sc=$('pb').scrollTop;$('pb').innerHTML=h;pbHtml=h;$('pb').scrollTop=sc}
+}
+function hud(){
+  if(!S.br)return;$('title').textContent=S.company.toUpperCase();
+  $('hClock').textContent=clockStr(S.gm);$('hCash').textContent=kr(S.cash);$('hCash').className='cash'+(S.cash<0?' neg':'');$('hVal').textContent=kr(value());
+  $('hBoss').textContent=bossPresent()?(S.agenda[0]?S.agenda[0].label:'Ledig'):bossTime(S.gm)?'Ude: '+(S.agenda[0]?S.agenda[0].label:''):'Fri';
+}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.pb,.elev'))pressing=true});
+document.addEventListener('pointerup',()=>setTimeout(()=>pressing=false,80));
+
+// ---------- modals ----------
+let MODAL=null,setupSel={br:'kaffe',c:'#3b5bdb',h:'#3b2a20',s:'short'},offerAp=null,offerMsg='';
+function openModal(k){MODAL=k;renderModal()}
+function closeModal(){MODAL=null;$('modal').innerHTML='';render(true)}
+function renderModal(){
+  let h='';
+  if(MODAL==='setup'){
+    h=`<h2>Start dit firma</h2><p class="lead">Du er chef og ejer. Du starter alene i et lille kælderlokale med ${kr(75000)} af din egen opsparing. 1 spildag varer 3 rigtige timer, og tiden går videre, når du ikke spiller.</p>
+      <h4>Branche</h4><div class="opts">${Object.keys(BR).map(k=>`<button class="opt" data-act="setBr" data-arg="${k}" aria-pressed="${setupSel.br===k}">${BR[k].n}<small>${BR[k].prod.map(p=>p.n).join(', ')}</small></button>`).join('')}</div>
+      <label class="lead" for="sCo">Firmanavn</label><input type="text" id="sCo" maxlength="28" value="${esc(setupSel.co||'')}" placeholder="Fx Nordisk Kaffe">
+      <label class="lead" for="sBoss">Dit navn</label><input type="text" id="sBoss" maxlength="20" value="${esc(setupSel.boss||'')}" placeholder="Fx Sigurd">
+      <h4>Dit tøj og hår</h4><div class="row">${SHIRTS.map(c=>`<button class="pxbtn sm" data-act="setC" data-arg="${c}" style="background:${c};width:28px;height:24px;${setupSel.c===c?'border-color:#fff':''}" aria-label="Skjortefarve"></button>`).join('')}</div>
+      <div class="row">${HAIRS.map(c=>`<button class="pxbtn sm" data-act="setH" data-arg="${c}" style="background:${c};width:28px;height:24px;${setupSel.h===c?'border-color:#fff':''}" aria-label="Hårfarve"></button>`).join('')}</div>
+      <div class="row">${STYLES.map(s=>ib({short:'Kort',spiky:'Pigget',long:'Langt',bun:'Knold',side:'Sidehår'}[s],'setS',s,false,setupSel.s===s?'gold':'')).join('')}</div>
+      ${ib('Åbn firmaet','startCo',null,false,'gold')}`;
+  }
+  if(MODAL==='neg'&&NEG){
+    const B=BRx(),d=B.deal[NEG.i];const n=NEG;
+    h=`<h2>Møde: ${esc(d.n)}</h2><div class="say">${n.msg}</div>`;
+    if(!n.done){h+=`<h4>Produkt</h4><div class="opts">${B.prod.map((p,j)=>`<button class="opt" data-act="negP" data-arg="${j}" aria-pressed="${n.p===j}">${esc(p.n)}<small>Lager ${num(S.stock[j])} · ${'★'.repeat(Math.max(1,Math.round(prodQ(j))))}${prodQ(j)+.01<d.q?' · for lav kvalitet':''}</small></button>`).join('')}</div>
+      <h4>Mængde pr. uge</h4><div class="row">${[d.v[0],Math.round((d.v[0]+d.v[1])/2/10)*10,d.v[1]].map(v=>ib(num(v)+' stk','negV',v,false,n.vol===v?'gold':'')).join('')}</div>
+      <h4>Aftalens længde</h4><div class="row">${[4,8,12,26].map(w=>ib(w+' uger','negW',w,false,n.weeks===w?'gold':'')).join('')}</div>
+      <h4>Din pris pr. stk (ekskl. moms)</h4><div class="row">${ib('−10 %','negPr','-10')}${ib('−2 %','negPr','-2')}<b style="font-family:var(--f-px);font-size:12px;color:var(--gold);min-width:110px;text-align:center">${kr(n.price)}</b>${ib('+2 %','negPr','2')}${ib('+10 %','negPr','10')}</div>
+      <p class="lead">Kostpris ca. ${kr(B.prod[n.p].raw*supPrice(S.mainSup)+B.prod[n.p].lab*180)} pr. stk (råvarer + løn). Tålmodighed: ${'●'.repeat(n.pat)}${'○'.repeat(3-n.pat)}. Ca. ${kr(n.price*n.vol*4.33)} om måneden.</p>
+      <div class="row">${ib('Giv tilbud','negOffer',null,false,'gold')}${n.counter?ib(`Accepter ${kr(n.counter)}`,'negAccept',null,false,'green'):''}${ib('Gå fra mødet','negLeave',null,false,'red')}</div>`}
+    else h+=ib('Tilbage til kontoret','closeModal',null,false,'gold');
+  }
+  if(MODAL==='offer'){const ap=S.apps.find(x=>x.id===offerAp);if(!ap){closeModal();return}
+    h=`<h2>Tilbud til ${esc(ap.name)}</h2><p class="lead">${ROLE[ap.role].n()} · ${ap.yrs} års erfaring · ønsker ${kr(ap.want)}/md${ap.known?` · ${'★'.repeat(ap.stars)} ${esc(ap.note)}`:' · ikke til samtale (du ved ikke, hvor dygtig personen er)'}</p>
+      <div class="row"><label class="lead" for="offSal">Månedsløn</label><input type="number" id="offSal" step="500" value="${Math.round(ap.want/500)*500}"></div>
+      ${offerMsg?`<div class="say">${esc(offerMsg)}</div>`:''}<div class="row">${ib('Send tilbud','sendOffer',null,false,'gold')}${ib('Luk','closeModal')}</div>`}
+  if(MODAL==='report'&&shownReport){const x=shownReport;h=`<h2>Månedsregnskab: ${MONTHS[x.m]} ${x.y}</h2><div class="kv"><span>Omsætning</span><b>${kr(x.rev)}</b><span>Omkostninger</span><b>−${kr(x.rev-x.pre)}</b><span>Skat</span><b>−${kr(x.tax)}</b><span class="tot">Resultat</span><b class="tot ${x.net<0?'neg':''}">${kr(x.net)}</b><span>I banken nu</span><b class="${x.cash<0?'neg':''}">${kr(x.cash)}</b></div><p class="lead">${x.net>=0?'Godt gået, chef.':'Underskud denne måned. Se hvor pengene gik hen under Økonomi.'}</p>${ib('Se hele regnskabet','reportTab',null,false,'gold')}${ib('Luk','closeModal')}`}
+  if(MODAL==='bankrupt'){h=`<h2>Konkurs</h2><p class="lead">Banken har lukket for pengene efter tre måneder over kassekreditten. ${esc(S.company)} er gået konkurs. Sådan går det desværre nogle gange for rigtige virksomheder også.</p>${ib('Start et nyt firma','newCo',null,false,'gold')}`}
+  $('modal').innerHTML=h?`<div class="modal"><div class="box">${h}</div></div>`:'';
+}
+
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act;let arg=el.dataset.arg;let msgId=null;if(arg&&arg.includes('#')){[arg,msgId]=arg.split('#');}
+  const doneMsg=()=>{if(msgId)S.inbox=S.inbox.filter(m=>m.id!==msgId)};
+  switch(a){
+    case 'tab':tab=arg;try{localStorage.setItem(KEY+'.tab',arg)}catch(_){}render(true);break;
+    case 'floor':cur.f=+arg;walkers=[];elev.timer=1;sfx(330,.05);render(true);break;
+    case 'do':{const [k,x]=arg.split('|');let label=BA[k].n;if(k==='samtale'){const e=S.emps.find(q=>q.id===x);label='Samtale med '+(e?e.name:'');}if(k==='interview'){const ap=S.apps.find(q=>q.id===x);label='Jobsamtale med '+(ap?ap.name.split(' ')[0]:'')}if(k==='lev')label='Møde hos '+BRx().sup[+x].n;queue(k,x,label);break}
+    case 'cancelAg':cancelAgenda(+arg);break;
+    case 'late':S.late=!S.late;render(true);break;
+    case 'weekend':S.weekend=!S.weekend;render(true);break;
+    case 'overtime':S.overtime=!S.overtime;if(S.overtime)inbox('Overarbejde er slået til. Medarbejderne arbejder til 18 og får overtidsbetaling, men trivslen falder.');render(true);break;
+    case 'meet':doneMsg();startMeeting(+arg);break;
+    case 'negP':NEG.p=+arg;NEG.price=Math.round(BRx().prod[+arg].base*BRx().deal[NEG.i].pm*1.15);NEG.counter=null;renderModal();break;
+    case 'negV':NEG.vol=+arg;NEG.counter=null;renderModal();break;
+    case 'negW':NEG.weeks=+arg;NEG.counter=null;renderModal();break;
+    case 'negPr':NEG.price=Math.max(1,Math.round(NEG.price*(1+(+arg)/100)));renderModal();break;
+    case 'negOffer':negOffer();break;
+    case 'negAccept':closeDeal(NEG.counter);break;
+    case 'negLeave':NEG.done=true;NEG.msg='Du takkede for mødet og gik. Måske en anden gang.';renderModal();break;
+    case 'closeModal':closeModal();break;
+    case 'retail':{const [i,s]=arg.split('|');S.retail[+i]=Math.max(1,Math.round(S.retail[+i]*(s==='+'?1.05:.95)));render(true);break}
+    case 'mkt':S.mktBudget=+arg;render(true);break;
+    case 'autoSales':S.autoSales=!S.autoSales;render(true);break;
+    case 'target':{const [i,s]=arg.split('|');const step=BRx().prod[+i].lab>.5?10:BRx().prod[+i].lab>.2?25:100;S.target[+i]=Math.max(0,S.target[+i]+(s==='+'?step:-step));render(true);break}
+    case 'order':{const [s,q]=arg.split('|');orderRaw(+s,+q);break}
+    case 'mainSup':S.mainSup=+arg;render(true);break;
+    case 'autoBuy':S.autoBuy=!S.autoBuy;render(true);break;
+    case 'reorder':S.reorder=Math.max(50,S.reorder+(arg==='+'?100:-100));S.reorderQty=Math.max(200,S.reorder*2.5);render(true);break;
+    case 'selEmp':sel=arg;const e_=S.emps.find(q=>q.id===arg);if(e_&&e_.f!==cur.f){cur.f=e_.f;walkers=[]}render(true);break;
+    case 'unsel':sel=null;render(true);break;
+    case 'raise':{const [id,p]=arg.split('|');const e=S.emps.find(q=>q.id===id);if(e){e.sal=Math.round(e.sal*(1+(+p)/100)/100)*100;e.morale=Math.min(100,e.morale+(+p)*2.5);e.raiseAsk=false;toast(`${e.name} får nu ${kr(e.sal)}/md`)}doneMsg();render(true);break}
+    case 'raiseNo':{const e=S.emps.find(q=>q.id===arg);if(e){e.morale=Math.max(0,e.morale-18);e.raiseAsk=false}doneMsg();render(true);break}
+    case 'keep':{const e=S.emps.find(q=>q.id===arg);if(e){e.sal=Math.round(e.sal*1.1/100)*100;e.morale=Math.min(100,e.morale+35);e.notice=null;toast(`${e.name} bliver alligevel`)}doneMsg();render(true);break}
+    case 'okQuit':doneMsg();render(true);break;
+    case 'fire':fireEmp(arg);break;
+    case 'post':postJob(arg);break;
+    case 'offer':doneMsg();offerAp=arg;offerMsg='';openModal('offer');break;
+    case 'sendOffer':{const v=+($('offSal').value||0);const r_=makeOffer(offerAp,v);if(r_===true){closeModal()}else{offerMsg=r_;renderModal()}break}
+    case 'buildFloor':{const [f,t]=arg.split('|');buildFloor(+f,t);break}
+    case 'slots':addSlots(+arg);break;
+    case 'eq':upEq(+arg);break;
+    case 'move':moveTo(+arg);break;
+    case 'loan':takeLoan(+arg,36);render(true);break;
+    case 'form':upgradeForm();break;
+    case 'ipo':ipo();break;
+    case 'buyS':{const k=arg,p=S.market[k].p;const n=Math.max(1,Math.floor(Math.max(0,S.cash)*.1/p));if(S.cash<p*n)break;S.cash-=p*n;const h0=S.hold[k]||0;S.holdCost[k]=((S.holdCost[k]||0)*h0+p*n)/(h0+n);S.hold[k]=h0+n;render(true);break}
+    case 'sellS':{const k=arg,h0=S.hold[k]||0;if(!h0)break;const v=S.market[k].p*h0;S.cash+=v;const gain=v-(S.holdCost[k]||0)*h0;S.hold[k]=0;toast(`Solgt for ${kr(v)} (${gain>=0?'+':''}${kr(gain)})`,gain>=0?'#5fd38d':'#ff6b6b');render(true);break}
+    case 'extra':doExtra(arg);break;
+    case 'visit':startVisit(arg);break;
+    case 'leaveVisit':view.visit=null;cur.f=0;$('visitbar').hidden=true;render(true);break;
+    case 'sound':S.sound=!S.sound;render(true);break;
+    case 'export':$('saveTxt').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('saveTxt').select();break;
+    case 'import':try{S=hydrate(JSON.parse(decodeURIComponent(escape(atob($('saveTxt').value.trim())))));cur.f=0;save();toast('Gemning indlæst');render(true)}catch(_){toast('Koden kunne ikke læses')}break;
+    case 'reset':if(!resetArm){resetArm=true;render(true);setTimeout(()=>{resetArm=false;render(true)},4000)}else{resetArm=false;S=fresh();save();openModal('setup')}break;
+    case 'newCo':S=fresh();save();openModal('setup');break;
+    case 'reportTab':tab='okonomi';closeModal();break;
+    case 'setBr':setupSel.br=arg;keepSetupInputs();renderModal();break;
+    case 'setC':setupSel.c=arg;keepSetupInputs();renderModal();break;
+    case 'setH':setupSel.h=arg;keepSetupInputs();renderModal();break;
+    case 'setS':setupSel.s=arg;keepSetupInputs();renderModal();break;
+    case 'startCo':{keepSetupInputs();initCompany(setupSel.br,setupSel.co,setupSel.boss,{c:setupSel.c,h:setupSel.h,s:setupSel.s,g:false,t:'#d8342c'});bossP=null;cur.f=0;tab='overblik';closeModal();lbPush(true);break}
+  }
+});
+function keepSetupInputs(){const a=$('sCo'),b=$('sBoss');if(a)setupSel.co=a.value.trim().slice(0,28);if(b)setupSel.boss=b.value.trim().slice(0,20)}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const fl=view.visit?view.visit.floors:S.floors;if(e.key==='ArrowUp'&&cur.f<fl.length-1){cur.f++;walkers=[];render(true)}if(e.key==='ArrowDown'&&cur.f>0){cur.f--;walkers=[];render(true)}});
+
+// =====================================================================
+// VISIT
+// =====================================================================
+function startVisit(id){
+  const p=lb.find(x=>x.id===id);if(!p||!p.office)return;
+  try{const o=p.office;const br=BR[o.br]?o.br:'kaffe';const bld=clamp(o.bld|0,0,5);const people=[];
+    const floors=(o.fl||[]).slice(0,BLD[bld].floors).map((F,fi)=>{if(!F||!FT[F[0]])return null;const slots=clamp(F[1]|0,0,8);(F[2]||[]).slice(0,slots).forEach((E,si)=>{if(!E)return;const ok=c=>/^#[0-9a-f]{6}$/i.test(c);people.push({p:{id:'v'+fi+si,look:{c:ok(E[0])?E[0]:'#4a90e2',h:ok(E[1])?E[1]:'#3b2a20',s:STYLES.includes(E[2])?E[2]:'short',g:!!E[3],t:null},phase:Math.random()*6},f:fi,slot:si,role:RK.includes(E[4])?E[4]:'salg',present:true,name:String(E[5]||'').slice(0,12),sub:String(E[6]||'').slice(0,12)})});return{type:F[0],slots,eq:0}});
+    while(floors.length<BLD[bld].floors)floors.push(null);
+    const bl=o.boss||{};view.visit={company:String(p.company||'Ukendt').slice(0,28),value:+p.value||0,br,bld,floors,people,boss:{f:clamp(bl.f|0,0,floors.length-1)},bossLook:{c:/^#[0-9a-f]{6}$/i.test(bl.c)?bl.c:'#3b5bdb',h:/^#[0-9a-f]{6}$/i.test(bl.h)?bl.h:'#3b2a20',s:STYLES.includes(bl.s)?bl.s:'short',g:false,t:'#d8342c'}};
+    cur.f=0;walkers=[];sel=null;$('visitbar').hidden=false;$('visitTxt').textContent='Besøg hos '+view.visit.company;render(true);
+  }catch(e){toast('Kontoret kunne ikke vises')}
+}
+
+// =====================================================================
+// SAVE / CLOUD
+// =====================================================================
+function save(){S.lastReal=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const cloud={status:'loading',uid:null,db:null,lbWritable:null,saveWritable:true,lastPub:''};let lb=[];
+function pubDoc(){return{company:S.company.slice(0,28),boss:S.boss.name.slice(0,20),brn:BRx().n,value:Math.round(value()),emps:S.emps.length,form:FORMS[S.form].n,progress:Math.round(progress()),
+  office:{br:S.br,bld:S.bld,boss:{f:S.boss.f,c:S.boss.look.c,h:S.boss.look.h,s:S.boss.look.s},fl:S.floors.map((F,f)=>F?[F.type,F.slots,[...Array(F.slots).keys()].map(s=>{const e=S.emps.find(x=>x.f===f&&x.slot===s);return e?[e.look.c,e.look.h,e.look.s,e.look.g?1:0,e.role,e.name,title(e)]:null})]:null)}}}
+async function initCloud(){
+  const C=window.claude;if(!C||typeof C.use!=='function'){cloud.status='none';return}
+  let db=null,user=null;try{[db,user]=await Promise.all([C.use('db'),C.use('user')])}catch(e){}
+  if(!db){cloud.status='none';return}
+  cloud.db=db;try{cloud.uid=user?await user.id():null}catch(e){}
+  const timer=setTimeout(()=>{if(cloud.status==='loading')cloud.status='ok'},10000);
+  try{db.collection('virksomheder').orderBy('value','desc').limit(100).onSnapshot(snap=>{clearTimeout(timer);lb=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));cloud.status='ok';if(tab==='rank')render(true)},()=>{clearTimeout(timer);cloud.status='ok'})}catch(e){}
+  if(!cloud.uid){cloud.saveWritable=false;cloud.lbWritable=false;return}
+  try{const snap=await db.doc(`data/users/${cloud.uid}/virksomhed`).get();if(snap.exists){const d=snap.data();if(d&&typeof d.json==='string'){const cs=hydrate(JSON.parse(d.json));if((cs.lastReal||0)>(S.lastReal||0)+5000&&cs.br){S=cs;bossP=null;cur.f=0;$('modal').innerHTML='';toast('Dit firma er hentet fra skyen');catchUp();render(true)}}}}catch(e){}
+  cloudSave();lbPush(true);
+}
+let saving=false;async function cloudSave(){if(!S.br||!cloud.db||!cloud.uid||!cloud.saveWritable||saving)return;saving=true;S.lastReal=Date.now();try{await cloud.db.doc(`data/users/${cloud.uid}/virksomhed`).set({json:JSON.stringify(S),lastReal:S.lastReal})}catch(e){if(e&&e.code==='invalid_argument')cloud.saveWritable=false}saving=false}
+let pushing=false;async function lbPush(force){if(!S.br||!cloud.db||!cloud.uid||cloud.lbWritable===false||pushing)return;const d=pubDoc();const k=JSON.stringify(d);if(!force&&k===cloud.lastPub)return;pushing=true;try{await cloud.db.doc(`virksomheder/${cloud.uid}`).set(Object.assign(d,{updatedAt:Date.now()}));cloud.lastPub=k;cloud.lbWritable=true}catch(e){if(e&&e.code==='invalid_argument'){cloud.lbWritable=false;if(tab==='rank')render(true)}}pushing=false}
+
+// =====================================================================
+// LOOP
+// =====================================================================
+function catchUp(){
+  if(!S.br)return;const el=Math.min(Date.now()-(S.lastReal||Date.now()),14*86400000);if(el<5000){S.lastReal=Date.now();return}
+  const c0=S.cash,gm0=S.gm;simulate(el/60000*GAME_SPEED);S.lastReal=Date.now();
+  if(el>120000)toast(`Mens du var væk gik der ${untilTxt(gm0+(S.gm-gm0))==='nu'?'lidt tid':hoursTxt((S.gm-gm0)/60)} i spillet. Bank: ${kr(c0)} → ${kr(S.cash)}`,'#7fdbff');
+}
+function tick(){
+  if(!S.br)return;
+  const nowR=Date.now();const el=nowR-(S.lastReal||nowR);S.lastReal=nowR;
+  if(el>0&&el<60000)simulate(el/60000*GAME_SPEED);else if(el>=60000){S.lastReal=nowR-el;catchUp()}
+  trackPresence();ensureExtra();hud();
+  if(pendingReport&&!MODAL){shownReport=pendingReport;pendingReport=null;openModal('report')}
+  if(S.bankrupt&&MODAL!=='bankrupt')openModal('bankrupt');
+  render(false);
+}
+function start(){
+  window.addEventListener('resize',resize);resize();
+  catchUp();if(S.br){ensureExtra();S.emps.forEach(e=>prevPresent[e.id]=!!e.present);prevPresent.boss=bossPresent()}
+  render(true);hud();
+  setInterval(tick,500);setInterval(save,5000);setInterval(()=>{cloudSave();lbPush(false)},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave()}else tick()});
+  window.addEventListener('pagehide',save);
+  requestAnimationFrame(draw);setTimeout(initCloud,0);
+}
+start();
+})();
+</script>
