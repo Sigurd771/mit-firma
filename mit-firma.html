@@ -279,6 +279,25 @@ const BRx=()=>BR[S.br];
 const today=()=>dayIdx(S.gm);
 const empDays=e=>Math.max(0,today()-e.day0);
 function title(e){const d=empDays(e);return d<10?'Ny':d<40?'Øvet':d<120?'Erfaren':d<300?'Ekspert':'Veteran'}
+// Hvad laver medarbejderen lige nu? Bygger på det, der faktisk sker i firmaet.
+function activity(e){
+  const d=today(),h=hourOf(S.gm),B=BRx();
+  if(e.sickUntil>d)return 'Syg';
+  if(e.day0>d)return 'Starter snart';
+  if(!e.present){if(!isWeekday(S.gm))return 'Weekend';return h<8.5?'På vej på arbejde':'Har fri';}
+  if(h>=11.5&&h<12)return 'Holder frokostpause';
+  const k=Math.floor(S.gm/40)+e.slot*3+e.f;
+  switch(e.role){
+    case 'prod':{if(totalStock()>=lagerCap())return 'Venter: lageret er fuldt';const def=B.prod.map((p,i)=>Math.max(0,S.target[i]-S.stock[i]));const mx=Math.max(...def);if(mx<=0)return 'Venter: produktionsmålet er nået';const i=def.indexOf(mx);if(S.raw<B.prod[i].raw)return `Venter på ${B.raw.toLowerCase()}`;return `${{kaffe:'Rister',toj:'Syr',el:'Samler',soft:'Udvikler'}[S.br]} ${B.prod[i].n}`}
+    case 'salg':{const o=['Ringer til nye forhandlere','Følger op på kunder','Skriver tilbud'];const lead=S.dealers.findIndex(x=>x.st==='lead');if(lead>=0)o.push((S.autoSales?'Forhandler med ':'Forbereder møde med ')+B.deal[lead].n);if(S.contracts.length)o.push('Taler med '+B.deal[S.contracts[k%S.contracts.length].d].n);return o[k%o.length]}
+    case 'mkt':return S.mktBudget>0?['Kører annoncekampagne','Laver opslag til sociale medier','Måler kampagnens effekt','Opdaterer webshoppen'][k%4]:['Planlægger kampagne (intet budget)','Skriver nyhedsbrev'][k%2];
+    case 'indk':return (S.deliveries||[]).length?'Følger op på levering':S.raw<S.reorder?`Bestiller ${B.raw.toLowerCase()}`:['Holder øje med råvarelageret','Sammenligner leverandørpriser'][k%2];
+    case 'bogh':return dateOf(S.gm).getDate()>=25?'Laver månedsregnskab':['Bogfører bilag','Sender fakturaer','Afstemmer bankkontoen','Rykker for betaling'][k%4];
+    case 'lager':return S.orders.length&&totalStock()>0?`Pakker webshop-ordrer (${S.orders.length})`:S.contracts.length?'Gør leverancer klar til forhandlere':'Rydder op på lageret';
+    case 'leder':return ['Planlægger dagens arbejde','Holder møde med holdet','Går en runde i firmaet','Hjælper en ny kollega'][k%4];
+  }
+  return 'Arbejder';
+}
 function expF(e){return .55+.25*Math.min(1,e.yrs/8)+.5*(1-Math.exp(-empDays(e)/60))}
 function moraleF(e){return .6+.4*e.morale/100}
 function hasRole(r){return S.emps.some(e=>e.role===r&&!e.left)}
@@ -733,10 +752,10 @@ function blit(people,F,D){
     const isBoss=!view.visit&&S.boss.f===cur.f&&S.boss.slot===i;
     if(isBoss){tag(p.cx,y,S.boss.name+' (chef)',bossPresent()?(S.agenda[0]?S.agenda[0].label:'Ledig'):(bossTime(S.gm)?'Ude: '+(S.agenda[0]?S.agenda[0].label:''):'Fri'),'#ffcc4d',true);continue}
     const pe=people.find(x=>x.f===cur.f&&x.slot===i);if(!pe){if(!view.visit){cx.font='500 6px "Pixelify Sans",sans-serif';cx.fillStyle='rgba(26,20,32,.55)';cx.fillText('Ledig plads',p.cx,y)}continue}
-    const st=view.visit?pe.sub:pe.sick?'Syg':pe.present?pe.sub:'Hjemme';tag(p.cx,y,pe.name,st,pe.mor==null?null:pe.mor>60?'#5fd38d':pe.mor>35?'#ffcc4d':'#ff6b6b',sel===pe.p.id);
+    const st=view.visit?pe.sub:activity(pe.p);tag(p.cx,y,pe.name,st,pe.mor==null?null:pe.mor>60?'#5fd38d':pe.mor>35?'#ffcc4d':'#ff6b6b',sel===pe.p.id);
   }
 }
-function tag(x,y,name,sub,dot,hi){cx.font='600 6.5px "Pixelify Sans",sans-serif';const w=Math.max(50,cx.measureText(name).width+16);cx.fillStyle=hi?'#ffcc4d':'rgba(26,20,32,.85)';cx.fillRect(x-w/2,y-7,w,15);cx.fillStyle=hi?'#1a1420':'#fff';cx.fillText(name,x+(dot?3:0),y);if(dot){cx.fillStyle=dot;cx.fillRect(x-w/2+3,y-4.5,4,4)}cx.font='500 5px "Pixelify Sans",sans-serif';cx.fillStyle=hi?'#3a2400':'#b9aed2';cx.fillText(sub.slice(0,26),x,y+6)}
+function tag(x,y,name,sub,dot,hi){sub=String(sub||'').slice(0,30);cx.font='500 5px "Pixelify Sans",sans-serif';const sw=cx.measureText(sub).width+8;cx.font='600 6.5px "Pixelify Sans",sans-serif';const w=Math.min(88,Math.max(50,cx.measureText(name).width+16,sw));cx.fillStyle=hi?'#ffcc4d':'rgba(26,20,32,.85)';cx.fillRect(x-w/2,y-7,w,15);cx.fillStyle=hi?'#1a1420':'#fff';cx.fillText(name,x+(dot?3:0),y);if(dot){cx.fillStyle=dot;cx.fillRect(x-w/2+3,y-4.5,4,4)}cx.font='500 5px "Pixelify Sans",sans-serif';cx.fillStyle=hi?'#3a2400':'#b9aed2';cx.fillText(sub.slice(0,26),x,y+6)}
 function drawRoom(F,D,t,hr){
   const fl=F?{kombi:['#cfc3a8','#c4b89c'],kontor:['#a9cbd9','#93b8ca'],prod:['#b8b8b8','#adadad'],lager:['#c9c3b8','#bbb4a8'],kantine:['#e9e3d6','#ddd5c4'],direktion:['#7a3b3b','#6e3434']}[F.type]:['#8a8492','#7f7988'];
   for(let y=WALL;y<LH;y+=16)for(let x=0;x<LW;x+=16){r(x,y,16,16,((x+y)/16)%2?fl[0]:fl[1]);r(x,y,16,1,'rgba(0,0,0,.06)');r(x,y,1,16,'rgba(0,0,0,.06)')}
@@ -792,6 +811,7 @@ const VIEW={
       ${alerts.map(a=>`<div class="note warn">${a}</div>`).join('')}
       <div class="kv"><span>I banken</span><b class="${S.cash<0?'neg':''}">${kr(S.cash)}</b><span>Tilgodehavender (fakturaer)</span><b>${kr(recv())}</b><span>Lån</span><b>${kr(debt())}</b><span>Omdømme</span><b>${Math.round(S.rep)} / 100</b><span>Medarbejdere</span><b>${S.emps.length} (${S.emps.filter(e=>e.present).length} på arbejde)</b><span>Kontrakter</span><b>${S.contracts.length} · ${num(S.contracts.reduce((a,c)=>a+c.vol,0))} stk/uge</b><span>Lager</span><b>${num(totalStock())} / ${num(lagerCap())} stk</b><span>Produceret i dag</span><b>${num(S.producedToday)} stk</b><span>Webshop i dag</span><b>${num(S.webToday)} stk sendt · ${S.orders.length} venter</b><span>Denne måned</span><b>${kr(S.mon.rev)} omsætning</b>${last?`<span>Sidste måned (${MONTHS[last.m]})</span><b class="${last.net<0?'neg':''}">${kr(last.net)} resultat</b>`:''}</div>
       <h4>Din kalender</h4>${agendaHtml()}
+      ${S.emps.length?`<h4>Medarbejderne lige nu</h4><div class="kv">${S.emps.map(e=>`<span>${esc(e.name)} <small class="lead">${ROLE[e.role].n().toLowerCase()}</small></span><b style="text-align:right">${esc(activity(e))}</b>`).join('')}</div>`:''}
       <h4>Indbakke</h4><div class="list">${S.inbox.slice(0,12).map(m=>`<div class="it"><div class="nm" style="font-weight:500;font-family:var(--f-txt);font-size:13px">${esc(m.txt)}</div><div class="ds">${clockStr(m.gm)}</div><div class="ac">${m.acts.map(a=>ib(esc(a[0]),a[1],a[2]+'#'+m.id)).join('')}</div></div>`).join('')||'<p class="lead">Ingen beskeder.</p>'}</div>`;
   },
   chef(){
@@ -835,10 +855,10 @@ const VIEW={
   personale(){
     const B=BRx();let h='';const e=sel&&S.emps.find(x=>x.id===sel);
     if(e){const ms=marketSal(e.role,e.yrs+empDays(e)/250);h+=`<div class="it sel"><div class="nm">${esc(e.full||e.name)} <span class="stars">${e.known?'★'.repeat(e.stars):'?'}</span> <small>${ROLE[e.role].n()}</small></div><div class="ds">${title(e)} · ansat i ${empDays(e)} dage · ${e.yrs} års erfaring før</div><div class="ac">${ib('Luk','unsel')}</div></div>
-      <div class="kv"><span>Produktivitet</span><b>${Math.round(power(e)*100)} %</b><span>Erfaring i jobbet</span><b>${Math.round(expF(e)*100)} % (vokser med tiden)</b><span>Trivsel</span><b>${Math.round(e.morale)} / 100</b><span>Løn</span><b>${kr(e.sal)}/md (markedsløn ca. ${kr(ms)})</b><span>Status</span><b>${e.notice?'Har sagt op':e.sickUntil>today()?'Syg':e.present?'På arbejde':'Hjemme'}</b></div>
+      <div class="kv"><span>Produktivitet</span><b>${Math.round(power(e)*100)} %</b><span>Erfaring i jobbet</span><b>${Math.round(expF(e)*100)} % (vokser med tiden)</b><span>Trivsel</span><b>${Math.round(e.morale)} / 100</b><span>Løn</span><b>${kr(e.sal)}/md (markedsløn ca. ${kr(ms)})</b><span>Laver lige nu</span><b>${esc(activity(e))}</b><span>Status</span><b>${e.notice?'Har sagt op':title(e)}</b></div>
       <div class="bar"><i style="width:${Math.min(100,(expF(e)-.55)/.75*100)}%"></i></div>
       <div class="row">${ib('Medarbejdersamtale','do',`samtale|${e.id}`,false,'','15 min af din tid')}${ib('Lønforhøjelse 5 %','raise',e.id+'|5#')}${ib('Afskedig','fire',e.id,false,'red',kr(e.sal)+' i opsigelse')}</div><hr style="border:0;border-top:2px solid var(--line);width:100%">`}
-    const byRole=RK.map(rk=>{const list=S.emps.filter(x=>x.role===rk);if(!list.length)return '';return `<h4>${ROLE[rk].n()} (${list.length})</h4><div class="list">${list.map(x=>`<div class="it ${sel===x.id?'sel':''}"><div class="nm">${esc(x.name)} <small>${title(x)} · ${empDays(x)} dage</small></div><div class="ds">Trivsel ${Math.round(x.morale)} · ${x.notice?'Har sagt op':x.sickUntil>today()?'Syg':x.present?'På arbejde':'Hjemme'} · ${kr(x.sal)}/md</div><div class="ac">${ib('Vælg','selEmp',x.id)}</div></div>`).join('')}</div>`}).join('');
+    const byRole=RK.map(rk=>{const list=S.emps.filter(x=>x.role===rk);if(!list.length)return '';return `<h4>${ROLE[rk].n()} (${list.length})</h4><div class="list">${list.map(x=>`<div class="it ${sel===x.id?'sel':''}"><div class="nm">${esc(x.name)} <small>${title(x)} · ${empDays(x)} dage</small></div><div class="ds"><b style="color:var(--ink)">${esc(activity(x))}</b> · trivsel ${Math.round(x.morale)}${x.notice?' · har sagt op':''} · ${kr(x.sal)}/md · ${floorName(x.f)}</div><div class="ac">${ib('Vælg','selEmp',x.id)}</div></div>`).join('')}</div>`}).join('');
     const apps=S.apps.map(a=>{const slot=freeSlotFor(a.role);const inCal=S.agenda.some(x=>x.arg===a.id);return `<div class="it"><div class="nm">${esc(a.name)}, ${a.age} år <span class="stars">${a.known?'★'.repeat(a.stars):''}</span> <small>${ROLE[a.role].n()}</small></div><div class="ds">${a.yrs} års erfaring · ønsker ${kr(a.want)}/md${a.known?' · '+esc(a.note):' · ikke til samtale endnu'}${!slot?' · ingen ledig plads':''} · trækker sig om ${untilTxt((a.gm!=null?a.gm:a.day*1440)+3*1440)}</div><div class="ac">${a.known?'':ib(inCal?'I kalenderen':'Jobsamtale','do',`interview|${a.id}`,inCal,'','15 min')}${ib('Giv tilbud','offer',a.id,!slot,'green')}</div></div>`}).join('');
     const posts=RK.map(rk=>{const p=S.postings.find(x=>x.role===rk);return `<div class="it"><div class="nm">${ROLE[rk].n()} <small>ca. ${kr(ROLE[rk].sal())}/md</small></div><div class="ds">${ROLE[rk].d}${freeSlotFor(rk)?'':' Kræver en ledig plads på en '+ROLE[rk].fl.map(x=>FT[x].n.toLowerCase()).join(' eller ')+'.'}</div><div class="ac">${p?'<span class="lead">Opslag aktivt</span>':ib('Slå stilling op','post',rk,!canPay(3500),'',kr(3500))}</div></div>`}).join('');
     return h+`<h2>Personale</h2><div class="kv"><span>Medarbejdere</span><b>${S.emps.length}</b><span>Lønsum</span><b>${kr(totalSal())}/md</b><span>Gennemsnitlig trivsel</span><b>${S.emps.length?Math.round(S.emps.reduce((a,x)=>a+x.morale,0)/S.emps.length):'-'}</b></div>
@@ -875,9 +895,11 @@ const VIEW={
     return `<h2>Dagens ekstraopgaver</h2><p class="lead">Små ekstra opgaver for lidt ekstra penge. Nye opgaver hver dag (rigtig tid) om ${Math.ceil((tm-new Date())/3600000)} timer.</p><div class="list">${S.extra.list.map(x=>`<div class="it ${x.done?'ok':''}"><div class="nm">${esc(x.txt)}</div><div class="ds">${x.k==='order'?`Du har ${num(S.stock[x.p])} på lager`:'Kommer i din kalender'} · betaler ${kr(x.pay)}</div><div class="ac">${x.done?'<span class="up">Klaret</span>':x.queued?'<span class="lead">I kalenderen</span>':ib(x.k==='order'?'Lever':'Sig ja','extra',x.id,x.k==='order'&&S.stock[x.p]<x.qty,'gold')}</div></div>`).join('')}</div>`;
   },
   rank(){
-    const rows=lb.slice().sort((a,b)=>(+b.value||0)-(+a.value||0)).map((p,i)=>`<tr class="${p.id===cloud.uid?'me':''}"><td>${i+1}</td><td>${esc(String(p.company||'?').slice(0,28))}<br><small class="lead">${esc(String(p.boss||'').slice(0,20))} · ${esc(String(p.brn||''))}</small></td><td>${kr(+p.value||0)}</td><td>${+p.emps||0}</td><td>${p.id!==cloud.uid&&p.office?ib('Besøg','visit',p.id):''}</td></tr>`).join('');
-    let note='';if(cloud.status==='none')note='<div class="note">Ranglisten kræver, at du er logget ind på claude.ai. Du kan stadig spille, og alt gemmes i denne browser.</div>';else if(cloud.lbWritable===false)note='<div class="note warn">Du kan se ranglisten, men dit firma kan ikke komme på den. Bed ejeren af spillet om redigeringsadgang.</div>';
-    return `<h2>Rangliste</h2>${note}${rows?`<div class="tw"><table class="lb"><thead><tr><th>#</th><th>Firma</th><th>Værdi</th><th>Ansatte</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:(cloud.status==='none'?'':'<div class="note">Ingen på listen endnu.</div>')}<p class="lead">Firmaværdi = bank minus gæld, lager, tilgodehavender, aktier og 6 gange det årlige overskud.</p>`;
+    const all=allCos();const online=all.filter(p=>p.online&&!p.me).length;
+    const rows=all.sort((a,b)=>(+b.value||0)-(+a.value||0)).map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}</td><td>${p.online?'<span style="color:var(--green)" title="Online nu">●</span> ':''}${esc(String(p.company||'?').slice(0,28))}${p.me?' (dig)':''}<br><small class="lead">${esc(String(p.boss||'').slice(0,20))} · ${esc(String(p.brn||''))}</small></td><td>${kr(+p.value||0)}</td><td>${+p.emps||0}</td><td>${!p.me&&p.office?ib('Besøg','visit',p.id):''}</td></tr>`).join('');
+    let note='';if(cloud.status==='none')note='<div class="note">Ranglisten kræver, at du er logget ind på claude.ai. Du kan stadig spille, og alt gemmes i denne browser.</div>';
+    else if(cloud.lbWritable===false)note='<div class="note">Dit firma vises for de andre, mens du har spillet åbent. Når ejeren af spillet også er online, bliver det gemt fast på ranglisten.</div>';
+    return `<h2>Rangliste</h2>${note}<p class="lead"><span style="color:var(--green)">●</span> = online nu (${online} andre). </p>${rows?`<div class="tw"><table class="lb"><thead><tr><th>#</th><th>Firma</th><th>Værdi</th><th>Ansatte</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<p class="lead">Firmaværdi = bank minus gæld, lager, tilgodehavender, aktier og 6 gange det årlige overskud.</p>`;
   },
   mere(){
     return `<h2>Milepæle</h2><div class="kv"><span>Fremgang</span><b>${Math.round(progress())} %</b></div><div class="list">${MILES.map(k=>`<div class="it ${S.milestones[k]?'ok':''}"><div class="nm">${{kontrakt:'Første forhandleraftale',ansat:'Første medarbejder',aps:'Bliv ApS',ti:'10 medarbejdere',mio:'1 mio. i omsætning på en måned',as:'Bliv A/S',halvt:'50 medarbejdere',hq:'Koncernhovedkvarteret',tyve:'20 mio. i omsætning på en måned',ipo:'Børsnotering'}[k]}</div><div class="ds">${S.milestones[k]?'Nået '+clockStr(S.milestones[k]).split(' · ')[0]:'Ikke nået'}</div><div class="ac"></div></div>`).join('')}</div>
@@ -1014,7 +1036,7 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagNam
 // VISIT
 // =====================================================================
 function startVisit(id){
-  const p=lb.find(x=>x.id===id);if(!p||!p.office)return;
+  const p=allCos().find(x=>x.id===id);if(!p||!p.office)return;
   try{const o=p.office;const br=BR[o.br]?o.br:'kaffe';const bld=clamp(o.bld|0,0,5);const people=[];
     const floors=(o.fl||[]).slice(0,BLD[bld].floors).map((F,fi)=>{if(!F||!FT[F[0]])return null;const slots=clamp(F[1]|0,0,8);(F[2]||[]).slice(0,slots).forEach((E,si)=>{if(!E)return;const ok=c=>/^#[0-9a-f]{6}$/i.test(c);people.push({p:{id:'v'+fi+si,look:{c:ok(E[0])?E[0]:'#4a90e2',h:ok(E[1])?E[1]:'#3b2a20',s:STYLES.includes(E[2])?E[2]:'short',g:!!E[3],t:null},phase:Math.random()*6},f:fi,slot:si,role:RK.includes(E[4])?E[4]:'salg',present:true,name:String(E[5]||'').slice(0,12),sub:String(E[6]||'').slice(0,12)})});return{type:F[0],slots,eq:0}});
     while(floors.length<BLD[bld].floors)floors.push(null);
@@ -1035,11 +1057,42 @@ async function initCloud(){
   let db=null,user=null;try{[db,user]=await Promise.all([C.use('db'),C.use('user')])}catch(e){}
   if(!db){cloud.status='none';return}
   cloud.db=db;try{cloud.uid=user?await user.id():null}catch(e){}
+  try{cloud.owner=user?await user.isOwner():false}catch(e){}
+  // live: alle med spillet åbent deler deres firma, også dem der kun kan se siden
+  try{room=await C.use('room')}catch(e){room=null}
+  if(room){try{room.onPeers(ch=>{PEERS=ch.peers.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.mf&&typeof p.presence.mf==='object');ownerSync();if(tab==='rank')render(true)},()=>{})}catch(e){}pushPresence(true)}
   const timer=setTimeout(()=>{if(cloud.status==='loading')cloud.status='ok'},10000);
   try{db.collection('virksomheder').orderBy('value','desc').limit(100).onSnapshot(snap=>{clearTimeout(timer);lb=snap.docs.map(d=>Object.assign({},d.data(),{id:d.id}));cloud.status='ok';if(tab==='rank')render(true)},()=>{clearTimeout(timer);cloud.status='ok'})}catch(e){}
   if(!cloud.uid){cloud.saveWritable=false;cloud.lbWritable=false;return}
   try{const snap=await db.doc(`data/users/${cloud.uid}/virksomhed`).get();if(snap.exists){const d=snap.data();if(d&&typeof d.json==='string'){const cs=hydrate(JSON.parse(d.json));if((cs.lastReal||0)>(S.lastReal||0)+5000&&cs.br){S=cs;bossP=null;cur.f=0;$('modal').innerHTML='';toast('Dit firma er hentet fra skyen');catchUp();render(true)}}}}catch(e){}
   cloudSave();lbPush(true);
+}
+let room=null,PEERS=[],lastPres='';const peerSaved={};
+const okId=s=>typeof s==='string'&&/^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(s);
+function bytes(s){try{return new TextEncoder().encode(s).length}catch(e){return s.length*2}}
+function pushPresence(force){
+  if(!room||!S.br)return;const d=pubDoc();d.uid=cloud.uid||null;let mf={mf:d};
+  if(bytes(JSON.stringify(mf))>3900){d.office=null;mf={mf:d}}
+  const k=JSON.stringify(mf);if(!force&&k===lastPres)return;lastPres=k;
+  room.presence(mf).catch(()=>{});
+}
+function cleanCo(m){
+  const s=(v,n)=>String(v==null?'':v).slice(0,n);const nmb=v=>{v=+v;return isFinite(v)?Math.max(0,Math.min(1e15,Math.round(v))):0};
+  return{company:s(m.company,28),boss:s(m.boss,20),brn:s(m.brn,20),form:s(m.form,24),value:nmb(m.value),emps:nmb(m.emps),progress:Math.min(100,nmb(m.progress)),office:m.office&&typeof m.office==='object'?m.office:null};
+}
+function peerId(p){const m=p.presence.mf;return okId(p.by)?p.by:okId(m.uid)?m.uid:null}
+// Ejerens side gemmer de andres firmaer på den faste rangliste (de kan ikke selv gemme fælles data)
+function ownerSync(){
+  if(!cloud.owner||!cloud.db)return;const t=Date.now();
+  PEERS.forEach(p=>{const id=peerId(p);if(!id||id===cloud.uid)return;const d=cleanCo(p.presence.mf);if(!d.company)return;const k=JSON.stringify(d);const prev=peerSaved[id];if(prev&&(prev.k===k||t-prev.t<60000))return;peerSaved[id]={k,t};
+    cloud.db.doc(`virksomheder/${id}`).set(Object.assign(d,{updatedAt:t})).catch(()=>{})});
+}
+// rangliste = gemte firmaer + dem der er online lige nu
+function allCos(){
+  const map=new Map();lb.forEach(p=>map.set(p.id,Object.assign({},p)));
+  PEERS.forEach(p=>{const id=peerId(p)||('peer:'+p.peer);const d=cleanCo(p.presence.mf);if(!d.company)return;map.set(id,Object.assign(map.get(id)||{},d,{id,online:true}))});
+  if(S.br){const me=cloud.uid||'me';map.set(me,Object.assign(map.get(me)||{},cleanCo(pubDoc()),{id:me,online:true,me:true}))}
+  return [...map.values()];
 }
 let saving=false;async function cloudSave(){if(!S.br||!cloud.db||!cloud.uid||!cloud.saveWritable||saving)return;saving=true;S.lastReal=Date.now();try{await cloud.db.doc(`data/users/${cloud.uid}/virksomhed`).set({json:JSON.stringify(S),lastReal:S.lastReal})}catch(e){if(e&&e.code==='invalid_argument')cloud.saveWritable=false}saving=false}
 let pushing=false;async function lbPush(force){if(!S.br||!cloud.db||!cloud.uid||cloud.lbWritable===false||pushing)return;const d=pubDoc();const k=JSON.stringify(d);if(!force&&k===cloud.lastPub)return;pushing=true;try{await cloud.db.doc(`virksomheder/${cloud.uid}`).set(Object.assign(d,{updatedAt:Date.now()}));cloud.lastPub=k;cloud.lbWritable=true}catch(e){if(e&&e.code==='invalid_argument'){cloud.lbWritable=false;if(tab==='rank')render(true)}}pushing=false}
@@ -1065,7 +1118,7 @@ function start(){
   window.addEventListener('resize',resize);resize();
   catchUp();if(S.br){ensureExtra();S.emps.forEach(e=>prevPresent[e.id]=!!e.present);prevPresent.boss=bossPresent()}
   render(true);hud();
-  setInterval(tick,500);setInterval(save,5000);setInterval(()=>{cloudSave();lbPush(false)},60000);
+  setInterval(tick,500);setInterval(save,5000);setInterval(()=>{cloudSave();lbPush(false)},60000);setInterval(()=>{pushPresence(false);ownerSync()},15000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSave()}else tick()});
   window.addEventListener('pagehide',save);
   requestAnimationFrame(draw);setTimeout(initCloud,0);
