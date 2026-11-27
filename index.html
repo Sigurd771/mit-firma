@@ -165,7 +165,7 @@ const BR={
       {n:'Kontorforsyningen',t:'Kontorservice',v:[200,500],pm:.95,q:1,pay:30,rep:0},{n:'Eksportpartner Hamborg',t:'Eksport',v:[1500,4000],pm:.9,q:2,pay:45,rep:55}]},
   toj:{n:'Tøjmærke',prodRole:'Syerske',raw:'Stof',unit:'m',web:.9,ship:39,prodSal:28000,machine:'toj',floorCost:60000,
     sup:[{n:'Billigstof Asien',p:18,q:1,rel:.8,lead:10},{n:'Tekstil Tyrkiet',p:32,q:2,rel:.93,lead:6},{n:'Økotekstil Portugal',p:55,q:3,rel:.95,lead:7}],
-    prod:[{n:'T-shirt',raw:1.4,lab:.25,base:95,retail:199,q:1},{n:'Hættetrøje',raw:2.6,lab:.55,base:260,retail:549,q:1},{n:'Jakke',raw:3.2,lab:1.1,base:620,retail:1299,q:2}],
+    prod:[{n:'T-shirt',raw:1.4,lab:.25,base:125,retail:249,q:1},{n:'Hættetrøje',raw:2.6,lab:.55,base:260,retail:549,q:1},{n:'Jakke',raw:3.2,lab:1.1,base:620,retail:1299,q:2}],
     deal:[{n:'Modekæden Trend',t:'Tøjkæde',v:[200,600],pm:.9,q:1,pay:30,rep:20},{n:'Stormagasinet',t:'Stormagasin',v:[80,250],pm:1.15,q:2,pay:30,rep:15},{n:'Sportskæden Aktiv',t:'Sportskæde',v:[150,400],pm:.95,q:1,pay:30,rep:10},
       {n:'Butikkerne i byen',t:'Små butikker',v:[30,100],pm:1.2,q:1,pay:14,rep:0},{n:'Online-markedspladsen',t:'Webshop-platform',v:[200,700],pm:.85,q:1,pay:14,rep:5},{n:'Designerbutikken',t:'Eksklusiv butik',v:[20,60],pm:1.45,q:3,pay:14,rep:25},
       {n:'Firmagaver A/S',t:'Firmatøj',v:[100,500],pm:1,q:1,pay:30,rep:0},{n:'Skandinavisk distributør',t:'Eksport',v:[800,2500],pm:.88,q:2,pay:45,rep:55}]},
@@ -181,6 +181,42 @@ const BR={
     deal:[{n:'IT-forhandleren DataPlus',t:'IT-forhandler',v:[20,80],pm:.9,q:1,pay:30,rep:15},{n:'Revisorhuset Tal',t:'Revisorer',v:[10,40],pm:1.1,q:1,pay:30,rep:5},{n:'Kommunernes udbud',t:'Offentlig',v:[40,150],pm:.85,q:2,pay:30,rep:40},
       {n:'Konsulentfirmaet Nord',t:'Konsulenter',v:[10,50],pm:1.05,q:1,pay:14,rep:10},{n:'Webbureauet Pixel',t:'Bureau',v:[5,30],pm:1.2,q:1,pay:14,rep:0},{n:'Bankernes IT-central',t:'Finans',v:[30,120],pm:1.3,q:3,pay:30,rep:45},
       {n:'Advokathuset',t:'Advokater',v:[8,30],pm:1.15,q:2,pay:14,rep:15},{n:'Nordisk IT-distributør',t:'Eksport',v:[100,400],pm:.88,q:2,pay:45,rep:55}]},
+  bager:{n:'Bageri',prodRole:'Bager',verb:'Bager',raw:'Mel og ingredienser',unit:'kg',web:.9,ship:30,prodSal:30000,machine:'bager',floorCost:70000,
+    sup:[{n:'Grossisten Basis',p:9,q:1,rel:.9,lead:2},{n:'Møllerens Mel',p:14,q:2,rel:.95,lead:3},{n:'Økologisk Kornkompagni',p:22,q:3,rel:.93,lead:4}],
+    prod:[{n:'Rugbrød',raw:.8,lab:.03,base:27,retail:39,q:1},{n:'Kanelsnegle (4 stk)',raw:.35,lab:.04,base:34,retail:49,q:1},{n:'Lagkage',raw:1.2,lab:.3,base:185,retail:279,q:2}],
+    deal:[{n:'Supermarkedskæden Fokus',t:'Supermarked',v:[500,1500],pm:.85,q:1,pay:14,rep:15},{n:'Café-kæden Bønne & Brød',t:'Caféer',v:[200,600],pm:1.1,q:2,pay:14,rep:5},{n:'Kantineservice Nord',t:'Kantiner',v:[300,900],pm:.95,q:1,pay:30,rep:10},
+      {n:'Hotelgruppen Nord',t:'Hoteller',v:[150,500],pm:1.05,q:2,pay:30,rep:20},{n:'Købmanden på hjørnet',t:'Købmand',v:[60,200],pm:1.15,q:1,pay:14,rep:0},{n:'Delikatessebutikkerne',t:'Specialbutikker',v:[40,150],pm:1.35,q:3,pay:14,rep:15},
+      {n:'Festudlejningen',t:'Catering',v:[50,200],pm:1.2,q:2,pay:14,rep:5},{n:'Discountkæden Spar-Mere',t:'Discountkæde',v:[1500,4000],pm:.78,q:1,pay:30,rep:40}]},
+  mobel:{n:'Møbelsnedkeri',prodRole:'Snedker',verb:'Bygger',raw:'Træ',unit:'m',web:.25,ship:199,prodSal:33000,machine:'snedker',floorCost:90000,
+    sup:[{n:'Billigt Fyrretræ',p:25,q:1,rel:.88,lead:6},{n:'Nordisk Eg',p:60,q:2,rel:.95,lead:5},{n:'FSC Hårdttræ',p:95,q:3,rel:.93,lead:8}],
+    prod:[{n:'Taburet',raw:3,lab:1.2,base:680,retail:1299,q:1},{n:'Spisebordsstol',raw:5,lab:2.5,base:1500,retail:2899,q:1},{n:'Spisebord',raw:18,lab:8,base:5200,retail:9999,q:2}],
+    deal:[{n:'Møbelkæden Hjem',t:'Møbelkæde',v:[40,150],pm:.85,q:1,pay:30,rep:20},{n:'Designbutikken',t:'Designbutik',v:[10,40],pm:1.3,q:3,pay:14,rep:20},{n:'Kontormøbler A/S',t:'Kontorindretning',v:[30,120],pm:.95,q:1,pay:30,rep:10},
+      {n:'Hotelindretning Nord',t:'Hoteller',v:[20,80],pm:1.05,q:2,pay:30,rep:25},{n:'Restauranterne i byen',t:'Restauranter',v:[10,40],pm:1.1,q:1,pay:14,rep:0},{n:'Online-møbelhuset',t:'Webshop',v:[40,200],pm:.9,q:1,pay:14,rep:5},
+      {n:'Arkitektkontoret',t:'Arkitekter',v:[5,20],pm:1.4,q:3,pay:14,rep:30},{n:'Eksportpartner Norge',t:'Eksport',v:[100,400],pm:.9,q:2,pay:45,rep:55}]},
+  hud:{n:'Hudplejefirma',prodRole:'Laborant',verb:'Blander',raw:'Råstoffer',unit:'kg',web:1.1,ship:39,prodSal:34000,machine:'kosmetik',floorCost:80000,
+    sup:[{n:'Kemigrossisten',p:40,q:1,rel:.9,lead:4},{n:'NaturOlie',p:85,q:2,rel:.95,lead:6},{n:'Økocert Råvarer',p:140,q:3,rel:.94,lead:7}],
+    prod:[{n:'Håndsæbe',raw:.25,lab:.02,base:42,retail:69,q:1},{n:'Ansigtscreme',raw:.1,lab:.03,base:95,retail:199,q:1},{n:'Parfume',raw:.08,lab:.08,base:260,retail:549,q:2}],
+    deal:[{n:'Apotekskæden',t:'Apoteker',v:[200,600],pm:1,q:2,pay:30,rep:20},{n:'Supermarkedskæden Fokus',t:'Supermarked',v:[300,1000],pm:.85,q:1,pay:30,rep:15},{n:'Frisørkæden',t:'Frisører',v:[80,250],pm:1.1,q:1,pay:14,rep:5},
+      {n:'Wellness-hotellerne',t:'Spa og hotel',v:[50,150],pm:1.2,q:2,pay:30,rep:15},{n:'Parfumeriet',t:'Parfumeri',v:[40,150],pm:1.3,q:3,pay:14,rep:25},{n:'Online-skønhed',t:'Webshop',v:[150,500],pm:.9,q:1,pay:14,rep:5},
+      {n:'Kontorservice A/S',t:'Kontorservice',v:[100,400],pm:.9,q:1,pay:30,rep:0},{n:'Eksportpartner Sverige',t:'Eksport',v:[500,1500],pm:.88,q:2,pay:45,rep:55}]},
+  bryg:{n:'Bryggeri',prodRole:'Brygger',verb:'Brygger',raw:'Malt og humle',unit:'kg',web:.7,ship:49,prodSal:32000,machine:'bryg',floorCost:120000,
+    sup:[{n:'Maltgrossisten',p:7,q:1,rel:.9,lead:3},{n:'Dansk Malteri',p:11,q:2,rel:.96,lead:4},{n:'Specialhumle Import',p:18,q:3,rel:.9,lead:7}],
+    prod:[{n:'Pilsner (6-pak)',raw:1,lab:.02,base:42,retail:69,q:1},{n:'IPA (6-pak)',raw:1.4,lab:.03,base:65,retail:109,q:1},{n:'Juleøl (kasse)',raw:4,lab:.1,base:210,retail:349,q:2}],
+    deal:[{n:'Supermarkedskæden Fokus',t:'Supermarked',v:[500,2000],pm:.82,q:1,pay:30,rep:15},{n:'Barerne i byen',t:'Barer',v:[100,400],pm:1.1,q:1,pay:14,rep:0},{n:'Restaurantgruppen',t:'Restauranter',v:[80,300],pm:1.15,q:2,pay:14,rep:10},
+      {n:'Sommerfestivalen',t:'Festival',v:[500,3000],pm:.9,q:1,pay:30,rep:30},{n:'Vinhandleren',t:'Specialbutik',v:[40,150],pm:1.3,q:3,pay:14,rep:15},{n:'Kantineservice Nord',t:'Kantiner',v:[100,300],pm:.95,q:1,pay:30,rep:5},
+      {n:'Hotelgruppen Nord',t:'Hoteller',v:[100,400],pm:1.05,q:2,pay:30,rep:20},{n:'Eksportpartner Tyskland',t:'Eksport',v:[1500,5000],pm:.85,q:2,pay:45,rep:55}]},
+  cykel:{n:'Cykelfabrik',prodRole:'Cykelmekaniker',verb:'Samler',raw:'Cykeldele',unit:'sæt',web:.25,ship:249,prodSal:33000,machine:'cykel',floorCost:100000,
+    sup:[{n:'Asien Parts',p:900,q:1,rel:.82,lead:12},{n:'EuroBike Komponent',p:1400,q:2,rel:.94,lead:7},{n:'Premium Danish Parts',p:2100,q:3,rel:.97,lead:5}],
+    prod:[{n:'Børnecykel',raw:.4,lab:1,base:1100,retail:1999,q:1},{n:'Bycykel',raw:1,lab:2,base:2800,retail:4999,q:1},{n:'Elcykel',raw:2.2,lab:4,base:8500,retail:14999,q:2}],
+    deal:[{n:'Cykelkæden Hjul',t:'Cykelkæde',v:[30,120],pm:.85,q:1,pay:30,rep:15},{n:'Sportskæden Aktiv',t:'Sportskæde',v:[20,80],pm:.95,q:1,pay:30,rep:10},{n:'Cykelhandleren',t:'Lokal cykelhandler',v:[5,25],pm:1.15,q:1,pay:14,rep:0},
+      {n:'Kommunens bycykler',t:'Offentlig',v:[50,200],pm:.9,q:2,pay:30,rep:35},{n:'Firmacykler A/S',t:'Leasing',v:[20,100],pm:1,q:1,pay:30,rep:10},{n:'Online-cykler',t:'Webshop',v:[30,150],pm:.9,q:1,pay:14,rep:5},
+      {n:'Premium Bike Store',t:'Eksklusiv butik',v:[5,20],pm:1.35,q:3,pay:14,rep:25},{n:'Eksportpartner Holland',t:'Eksport',v:[100,400],pm:.88,q:2,pay:45,rep:55}]},
+  leg:{n:'Legetøjsfabrik',prodRole:'Legetøjsmager',verb:'Laver',raw:'Træ og maling',unit:'kg',web:.9,ship:45,prodSal:29000,machine:'legetoj',floorCost:60000,
+    sup:[{n:'Billigt Træ',p:18,q:1,rel:.88,lead:6},{n:'Nordisk Træ',p:30,q:2,rel:.95,lead:4},{n:'Økologisk Træ & Farver',p:48,q:3,rel:.93,lead:6}],
+    prod:[{n:'Træbil',raw:.4,lab:.2,base:99,retail:169,q:1},{n:'Puslespil',raw:.3,lab:.25,base:110,retail:199,q:1},{n:'Dukkehus',raw:4,lab:3,base:1450,retail:2599,q:2}],
+    deal:[{n:'Legetøjskæden Leg',t:'Legetøjskæde',v:[100,400],pm:.85,q:1,pay:30,rep:15},{n:'Børnetøjsbutikken',t:'Specialbutik',v:[20,80],pm:1.15,q:1,pay:14,rep:0},{n:'Børnehaverne',t:'Institutioner',v:[50,200],pm:.95,q:2,pay:30,rep:10},
+      {n:'Museumsbutikkerne',t:'Museer',v:[20,80],pm:1.3,q:2,pay:14,rep:20},{n:'Online-legetøj',t:'Webshop',v:[100,400],pm:.9,q:1,pay:14,rep:5},{n:'Stormagasinet',t:'Stormagasin',v:[40,150],pm:1.1,q:2,pay:30,rep:20},
+      {n:'Designbutikken',t:'Designbutik',v:[10,40],pm:1.4,q:3,pay:14,rep:25},{n:'Eksportpartner Tyskland',t:'Eksport',v:[300,1200],pm:.88,q:2,pay:45,rep:55}]},
 };
 const ROLE={
   prod:{n:()=>BR[S.br].prodRole,sal:()=>BR[S.br].prodSal,fl:['prod','kombi'],d:'Producerer varerne.'},
@@ -254,9 +290,9 @@ function hydrate(o){const f=fresh();const s=Object.assign(f,o);s.boss=Object.ass
 try{const r=localStorage.getItem(KEY);if(r)S=hydrate(JSON.parse(r))}catch(e){}
 function initCompany(br,company,bossName,lk){
   S=fresh();S.br=br;S.company=company||'Mit Firma';S.boss.name=bossName||'Chefen';S.boss.look=lk;
-  const B=BR[br];S.retail=B.prod.map(p=>p.retail);S.target=[B.prod[0].raw>1?120:300,0,0];
+  const B=BR[br];S.retail=B.prod.map(p=>p.retail);S.target=[clamp(Math.round(80/B.prod[0].lab/10)*10,10,300),0,0];
   S.dealers=B.deal.map(()=>({st:'ukendt',rel:50,cd:0}));
-  S.raw=Math.round(150/B.prod[0].raw);S.rawQ=2;
+  S.raw=Math.max(5,Math.round(10000/B.sup[1].p));S.rawQ=2;
   STOCKS.forEach(s=>S.market[s.k]={p:s.p,mom:0,hist:[s.p]});
   S.mon=newMon();
   inbox(`Velkommen, ${S.boss.name}! Du har startet ${S.company} med ${kr(S.cash)} af din egen opsparing i et lille kælderlokale. Start med at producere varer selv (fanen Chef) og ring rundt til forhandlere.`);
@@ -295,7 +331,7 @@ function activity(e){
   if(h>=11.5&&h<12)return 'Holder frokostpause';
   const k=Math.floor(S.gm/40)+e.slot*3+e.f;
   switch(e.role){
-    case 'prod':{if(totalStock()>=lagerCap())return 'Venter: lageret er fuldt';const def=B.prod.map((p,i)=>Math.max(0,S.target[i]-S.stock[i]));const mx=Math.max(...def);if(mx<=0)return 'Venter: produktionsmålet er nået';const i=def.indexOf(mx);if(S.raw<B.prod[i].raw)return `Venter på ${B.raw.toLowerCase()}`;return `${{kaffe:'Rister',toj:'Syr',el:'Samler',soft:'Udvikler'}[S.br]} ${B.prod[i].n}`}
+    case 'prod':{if(totalStock()>=lagerCap())return 'Venter: lageret er fuldt';const def=B.prod.map((p,i)=>Math.max(0,S.target[i]-S.stock[i]));const mx=Math.max(...def);if(mx<=0)return 'Venter: produktionsmålet er nået';const i=def.indexOf(mx);if(S.raw<B.prod[i].raw)return `Venter på ${B.raw.toLowerCase()}`;return `${B.verb||{kaffe:'Rister',toj:'Syr',el:'Samler',soft:'Udvikler'}[S.br]||'Laver'} ${B.prod[i].n}`}
     case 'salg':{const o=['Ringer til nye forhandlere','Følger op på kunder','Skriver tilbud'];const lead=S.dealers.findIndex(x=>x.st==='lead');if(lead>=0)o.push((S.autoSales?'Forhandler med ':'Forbereder møde med ')+B.deal[lead].n);if(S.contracts.length)o.push('Taler med '+B.deal[S.contracts[k%S.contracts.length].d].n);return o[k%o.length]}
     case 'mkt':return S.mktBudget>0?['Kører annoncekampagne','Laver opslag til sociale medier','Måler kampagnens effekt','Opdaterer webshoppen'][k%4]:['Planlægger kampagne (intet budget)','Skriver nyhedsbrev'][k%2];
     case 'indk':return (S.deliveries||[]).length?'Følger op på levering':S.raw<S.reorder?`Bestiller ${B.raw.toLowerCase()}`:['Holder øje med råvarelageret','Sammenligner leverandørpriser'][k%2];
@@ -687,6 +723,18 @@ function drawMachine(kind,x,dy,on,t,f){
     ob(x-2,dy-22,30,46,'#3a3a44');const a=on?t*6:0;r(x+12+Math.cos(a)*7,dy-6+Math.sin(a)*7,3,3,'#ffcc4d');r(x+12-Math.cos(a)*7,dy-6-Math.sin(a)*7,3,3,'#c97c48');frm(x+3,dy-15,20,20,'#666');ob(x+8,dy-32,6,10,'#555');if(on&&f%3===0)r(x+9,dy-36-(f%6),3,3,'#dddddd88');ob(x+2,dy+14,22,8,'#6b4a2a')}
   if(kind==='toj'){ob(x-26,dy,52,12,'#c9a26a');ob(x-26,dy+11,52,13,'#8a6b4a');ob(x-8,dy-14,24,15,'#f4f4f4');r(x+10,dy-10,4,12,'#ddd');r(x+12,dy+(on?(f%2):0),1,4,'#555');ob(x-24,dy+2,14,6,pick?['#e05252','#4a90e2','#5fc27e'][Math.floor(x/30)%3]:'#e05252');r(x-20,dy+3,6,1,'#fff8')}
   if(kind==='el'){ob(x-26,dy,52,12,'#7d8a99');ob(x-26,dy+11,52,13,'#5a6475');ob(x-10,dy+2,20,7,'#1f6b3f');for(let i=0;i<5;i++)r(x-8+i*4,dy+4,2,2,'#ffcc4d');ob(x+14,dy-8,4,10,'#3a3a44');if(on&&f%4<2){r(x+8,dy+2,2,2,'#fff');r(x+6,dy-2-(f%3),2,2,'#cccccc88')}ob(x-24,dy-12,12,12,'#3b3f4a');r(x-22,dy-10,8,8,'#7fdbff')}
+  if(kind==='bager'){ob(x-26,dy+4,24,20,'#c9a26a');r(x-24,dy+6,20,3,'#e0bd85');for(let i=0;i<3;i++){ob(x-24+i*7,dy-2,6,5,'#a0522d');r(x-23+i*7,dy-1,4,1,'#c9733d')}
+    ob(x-2,dy-24,30,48,'#8a8f99');ob(x+2,dy-18,22,16,'#2a2a30');r(x+4,dy-16,18,12,on?(f%4<2?'#ff8a3d':'#ff9f50'):'#4a3020');for(let i=0;i<3;i++)r(x+5+i*6,dy-8,4,2,'#c9733d');ob(x+4,dy+4,18,4,'#5a5f69');r(x+20,dy-22,4,2,on?'#ff4d2e':'#555')}
+  if(kind==='snedker'||kind==='legetoj'){ob(x-28,dy,56,12,'#a9764a');ob(x-28,dy+11,56,13,'#7a5230');r(x-26,dy+2,52,2,'#c48e5c');
+    for(let i=0;i<3;i++)ob(x-26,dy-4-i*3,30,3,'#d9b07a');
+    if(kind==='snedker'){ob(x+8,dy-10,14,10,'#7d8a99');const a=on?t*14:0;r(x+15+Math.cos(a)*4,dy-6+Math.sin(a)*4,2,2,'#ddd');if(on&&f%3===0)r(x+4,dy-4-(f%5),2,2,'#e8d0a0')}
+    else{ob(x+4,dy-8,14,7,'#e05252');ob(x+6,dy-1,4,4,OUT);ob(x+13,dy-1,4,4,OUT);ob(x-24,dy-12,10,8,['#4a90e2','#f2c14e','#5fc27e'][Math.floor(t)%3]);if(on)r(x+20,dy-12+(f%3),2,6,'#c94f4f')}}
+  if(kind==='bryg'){ob(x-26,dy+4,22,20,'#7a5230');for(let i=0;i<4;i++)ob(x-24+(i%2)*10,dy+6+Math.floor(i/2)*8,8,7,'#3a7a3a');
+    ob(x-2,dy-34,28,58,'#b8c0cc');r(x,dy-32,24,3,'#dde3ea');r(x+2,dy-20,2,36,'#ffffff55');ob(x+18,dy-14,8,8,'#fff');r(x+21,dy-11,1,3,on?'#d8342c':OUT);ob(x-10,dy-24,8,4,'#8a8f99');r(x-8,dy-20,2,24,'#8a8f99');if(on&&f%4<2)r(x+10,dy-38-(f%4),3,3,'#ffffff88')}
+  if(kind==='cykel'){ob(x-26,dy+10,52,14,'#5a6475');const wheel=(cx_,cy_)=>{for(let k=0;k<16;k++){const a=k/16*6.283+(on?t*2:0);r(cx_+Math.cos(a)*8,cy_+Math.sin(a)*8,2,2,OUT)}r(cx_-1,cy_-1,3,3,'#888')};
+    wheel(x-12,dy);wheel(x+12,dy);r(x-12,dy-1,24,2,'#d8342c');r(x-4,dy-10,2,10,'#d8342c');r(x-6,dy-11,6,2,OUT);r(x+8,dy-8,2,8,'#d8342c');r(x+6,dy-10,6,2,'#888');if(on&&f%4<2)r(x+2,dy-4,2,2,'#ffcc4d')}
+  if(kind==='kosmetik'){ob(x-28,dy+2,56,10,'#7d8a99');ob(x-28,dy+11,56,13,'#5a6475');const off=on?(t*8)%10:0;for(let i=0;i<5;i++){const bx=x-24+i*10+off;if(bx<x+22){ob(bx,dy-8,7,10,['#ff8fa3','#f4f4f4','#c67be0'][i%3]);r(bx+2,dy-10,3,2,OUT)}}
+    ob(x-6,dy-26,16,14,'#c7ccd6');r(x+1,dy-12,2,4,'#888');if(on&&f%3===0)r(x+1,dy-8,2,2,'#ff8fa3')}
   if(kind==='soft'){drawDesk(x,dy,{busy:on,look:{c:'#4a90e2'}},f,false);ob(x-30,dy-18,20,17,'#3b3f4a');r(x-28,dy-16,16,12,on?'#10141f':'#2c3a6b');if(on)for(let i=0;i<4;i++)r(x-27,dy-15+i*3,6+(i*5+f)%9,1,'#5fd38d')}
 }
 function drawShelf(x,dy,fill){ob(x-26,dy-30,52,58,'#7a5230');for(let l=0;l<3;l++){r(x-24,dy-10+l*18,48,2,OUT);const n=Math.round(clamp(fill*3-l,0,1)*5);for(let i=0;i<n;i++)ob(x-23+i*9,dy-20+l*18,8,10,i%2?'#c9a227':'#b8902a')}}
@@ -905,6 +953,7 @@ const VIEW={
     const all=allCos();const online=all.filter(p=>p.online&&!p.me).length;
     const rows=all.sort((a,b)=>(+b.value||0)-(+a.value||0)).map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}</td><td>${p.online?'<span style="color:var(--green)" title="Online nu">●</span> ':''}${esc(String(p.company||'?').slice(0,28))}${p.me?' (dig)':''}<br><small class="lead">${esc(String(p.boss||'').slice(0,20))} · ${esc(String(p.brn||''))}</small></td><td>${kr(+p.value||0)}</td><td>${+p.emps||0}</td><td>${!p.me&&p.office?ib('Besøg','visit',p.id):''}</td></tr>`).join('');
     let note='';if(cloud.status==='none')note='<div class="note">Ranglisten kræver, at du er logget ind på claude.ai. Du kan stadig spille, og alt gemmes i denne browser.</div>';
+    else if(cloud.lbWritable===false&&!room)note='<div class="note warn"><b>De andre kan ikke se dit firma.</b> Du er inde via et offentligt link, og så tillader claude.ai ikke, at dit firma deles med andre. Bed ejeren af spillet om at invitere dig med din e-mail under Share (med redigeringsadgang). Indtil da gemmes dit firma kun i din egen browser.</div>';
     else if(cloud.lbWritable===false)note='<div class="note">Dit firma vises for de andre, mens du har spillet åbent. Når ejeren af spillet også er online, bliver det gemt fast på ranglisten.</div>';
     return `<h2>Rangliste</h2>${note}<p class="lead"><span style="color:var(--green)">●</span> = online nu (${online} andre). </p>${rows?`<div class="tw"><table class="lb"><thead><tr><th>#</th><th>Firma</th><th>Værdi</th><th>Ansatte</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<p class="lead">Firmaværdi = bank minus gæld, lager, tilgodehavender, aktier og 6 gange det årlige overskud.</p>`;
   },
